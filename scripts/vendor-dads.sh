@@ -14,7 +14,7 @@ DADS_URL="https://github.com/digital-go-jp/design-system-example-components-html
 DADS_TAG="${1:-v20261118}"
 # The components references/components.md marks as usable in either format.
 COMPONENTS=(
-  accordion blockquote breadcrumb button chip-label description-list
+  accordion blockquote breadcrumb button checkbox chip-label description-list
   disclosure divider heading horizontal-menu image link list menu-list
   notice-block notification-banner page-navigation resource-list
   step-navigation tab table toc

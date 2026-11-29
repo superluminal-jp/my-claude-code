@@ -124,7 +124,10 @@ const keys = {
 
 document.addEventListener("keydown", (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.target.closest("a, button, input, select, textarea, summary")) return;
+  if (event.target.closest("a, button, select, textarea, summary")) return;
+  // A ticked checkbox keeps the focus; let it have Space, but page on the
+  // other keys so that the talk goes on.
+  if (event.target.matches("input") && (event.target.type !== "checkbox" || event.key === " ")) return;
   const action = keys[event.key];
   if (!action) return;
   event.preventDefault();

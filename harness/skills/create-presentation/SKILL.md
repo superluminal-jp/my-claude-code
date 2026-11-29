@@ -54,6 +54,10 @@ The cover is white with the key colour as an accent only. Do not fill a slide wi
 
 `base/slide.js` builds the chapters from the `<h2>` of each `section` slide when the slides open: the numbered list on the `toc` slide, linked to each chapter; the same list on each `section` slide, with that chapter in the key colour; and the chapter's number and name above the heading of each slide in it. Write a chapter's name only in its `section` slide, and no chapter number or list of chapters anywhere: to add, rename, or reorder chapters, change the `section` slides. Slides before the first `section` slide belong to no chapter. The `toc` slide holds about six chapters.
 
+## Decisions to tick
+
+A table of decisions is the DADS selectable table (`data-selectable`) with a checkbox in the first column, as in the template's decisions pattern. `base/deck.js` names each checkbox by the next cell of its row, and keeps its tick in the browser's localStorage, so a reload keeps it. A tick stays in that browser: it is not written into the file or shared with anyone. Say so when the material is meant for several people to tick.
+
 ## What `deck.css` adds
 
 | Class | Use |

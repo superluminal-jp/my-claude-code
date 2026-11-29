@@ -17,6 +17,7 @@ Which of the 43 components of the DADS HTML components suit each format. The ski
 | `step-navigation` | Yes | Yes | The steps of a procedure |
 | `notification-banner` | Limited | Yes | Emphasis. On slides, without the close button |
 | `resource-list` | Limited | Yes | A list of sources. On slides, a few items |
+| `checkbox` | Limited | Limited | A decision to tick, in the first column of a table of decisions (the selectable table sample of `table`) |
 | `toc` | Limited | Yes | On slides, the list of chapters that `slide.js` builds on the `toc` and `section` slides |
 | `breadcrumb` | Limited | Limited | Position within chapters, or within several pages |
 | `button` | Limited | Limited | A call to action that is a link |
@@ -34,6 +35,6 @@ Not used in either format:
 - `drawer`, `hamburger-menu-button`, `menu-list-box`, `language-selector`, `utility-link`, `search-box`: navigation of a website.
 - `emergency-banner`: reserved for emergencies.
 - `progress-indicator`: shows that something is loading.
-- `checkbox`, `radio`, `input-text`, `textarea`, `select`, `switch`, `date-picker`, `calendar`, `file-upload`, `form-control-label`: form input.
+- `radio`, `input-text`, `textarea`, `select`, `switch`, `date-picker`, `calendar`, `file-upload`, `form-control-label`: form input.
 
 DADS has no component for a slide layout, columns, a code block, a tree diagram, or a chart. The first four are in `deck.css`; a chart needs its own solution.

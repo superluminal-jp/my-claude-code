@@ -112,7 +112,7 @@ PY
 bash -n "$skill/scripts/copy-dads.sh" || fail "scripts/copy-dads.sh has a syntax error"
 # presentation/ is this repository's own use of the skill, so its base is the
 # copy the skill makes; the skill's assets are the source.
-for rel in deck.css slide.css slide.js page.css; do
+for rel in deck.css deck.js slide.css slide.js page.css; do
   cmp -s "$skill/assets/base/$rel" "$REPO_DIR/presentation/base/$rel" \
     || fail "presentation/base/$rel differs from the skill's assets/base/$rel"
 done

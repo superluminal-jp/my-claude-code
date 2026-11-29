@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="dads/components/blockquote/blockquote.css">
 <link rel="stylesheet" href="dads/components/link/link.css">
 <link rel="stylesheet" href="dads/components/toc/toc.css">
+<link rel="stylesheet" href="dads/components/checkbox/checkbox.css">
 <!-- The base in this directory. -->
 <link rel="stylesheet" href="base/deck.css">
 <link rel="stylesheet" href="base/slide.css">
@@ -241,6 +242,53 @@ command two</code></pre>
   <h2>最後の話題</h2>
 </section>
 
+<!-- Pattern: decisions to tick. Put what to decide in the second column. base/deck.js keeps the ticks in this browser across reloads; they are not written into the file or shared. -->
+<section class="slide">
+  <div class="dads-heading" data-size="28" data-rule="4">
+    <h2 class="dads-heading__heading">この会議で決めること</h2>
+  </div>
+  <div class="slide__body">
+    <div class="dads-table deck-table-fill" data-size="dense" data-selectable>
+      <table class="dads-table__table">
+        <thead>
+          <tr>
+            <th class="dads-table__col-header" scope="col">決定</th>
+            <th class="dads-table__col-header" scope="col">決めること</th>
+            <th class="dads-table__col-header" scope="col">選択肢</th>
+            <th class="dads-table__col-header" scope="col">期限</th>
+          </tr>
+        </thead>
+        <tbody data-cell-border="bottom">
+          <tr>
+            <td>
+              <label class="dads-checkbox" data-size="sm">
+                <span class="dads-checkbox__checkbox"><input class="dads-checkbox__input" type="checkbox"></span>
+              </label>
+            </td>
+            <td>決めること 1 を書く</td><td>選択肢や案を書く</td><td>いつまでに決めるか</td>
+          </tr>
+          <tr>
+            <td>
+              <label class="dads-checkbox" data-size="sm">
+                <span class="dads-checkbox__checkbox"><input class="dads-checkbox__input" type="checkbox"></span>
+              </label>
+            </td>
+            <td>決めること 2 を書く</td><td>選択肢や案を書く</td><td>いつまでに決めるか</td>
+          </tr>
+          <tr>
+            <td>
+              <label class="dads-checkbox" data-size="sm">
+                <span class="dads-checkbox__checkbox"><input class="dads-checkbox__input" type="checkbox"></span>
+              </label>
+            </td>
+            <td>決めること 3 を書く</td><td>選択肢や案を書く</td><td>いつまでに決めるか</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
 <!-- Pattern: title and list, closing -->
 <section class="slide">
   <div class="dads-heading" data-size="28" data-rule="4">
@@ -257,5 +305,6 @@ command two</code></pre>
 </section>
 
 <script defer src="base/slide.js"></script>
+<script defer src="base/deck.js"></script>
 </body>
 </html>
