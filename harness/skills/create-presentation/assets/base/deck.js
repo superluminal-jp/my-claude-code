@@ -7,18 +7,21 @@
 //   <body data-confidentiality="2" data-limited-to="組織内">
 // shows 機密性2情報 and 組織内限り at the top right of every slide, or at
 // the top right of the page. The level is 1, 2, or 3, in half-width or
-// full-width digits; any other value shows 2, and check.cjs reports it. data-limited-to is the
-// scope before 限り, and may be left out. Without data-confidentiality
-// there is no mark.
+// full-width digits; any other value shows 2, and check.cjs reports it.
+// data-limited-to is the scope before 限り. data-handling is a label shown as
+// written, for one that is not a scope, such as 公開情報 or 複製禁止. Both
+// may be left out; when both are given, the scope comes first. Without
+// data-confidentiality there is no mark.
 {
   const raw = document.body.dataset.confidentiality;
   if (raw !== undefined) {
     const level = { "1": "1", "2": "2", "3": "3", "１": "1", "２": "2", "３": "3" }[raw.trim()] ?? "2";
     const scope = (document.body.dataset.limitedTo ?? "").trim().replace(/限り$/, "");
+    const handling = (document.body.dataset.handling ?? "").trim();
     const mark = () => {
       const box = document.createElement("p");
       box.className = "deck-mark";
-      for (const text of [`機密性${level}情報`, scope && `${scope}限り`]) {
+      for (const text of [`機密性${level}情報`, scope && `${scope}限り`, handling]) {
         if (!text) continue;
         const part = document.createElement("span");
         part.textContent = text;
