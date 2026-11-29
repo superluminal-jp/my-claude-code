@@ -105,6 +105,24 @@ code {
 }
 
 /*
+ * DADS draws the tick of a checkbox with clip-path: path(), whose coordinates
+ * are pixels for a 14px box. The box is sized in rem, so where 1rem is more
+ * than 16px, as on slides, the box grows and the tick stays small in its
+ * corner. The same shapes as masks scale with the box.
+ */
+.dads-checkbox__input:checked::before {
+  clip-path: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M5.6,11.2L12.65,4.15L11.25,2.75L5.6,8.4L2.75,5.55L1.35,6.95L5.6,11.2Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M5.6,11.2L12.65,4.15L11.25,2.75L5.6,8.4L2.75,5.55L1.35,6.95L5.6,11.2Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+
+.dads-checkbox__input:indeterminate::before {
+  clip-path: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2,6h10v2H2Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2,6h10v2H2Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+
+/*
  * A tick and the highlight of a ticked row are drawn with background
  * colours, which browsers leave out of print unless told otherwise.
  */

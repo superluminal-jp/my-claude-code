@@ -20,11 +20,13 @@
 <link rel="stylesheet" href="dads/components/blockquote/blockquote.css">
 <link rel="stylesheet" href="dads/components/link/link.css">
 <link rel="stylesheet" href="dads/components/toc/toc.css">
+<link rel="stylesheet" href="dads/components/checkbox/checkbox.css">
 <!-- This directory. -->
 <link rel="stylesheet" href="base/deck.css">
 <link rel="stylesheet" href="base/slide.css">
 </head>
-<body>
+<!-- This material describes a public repository: 機密性1情報, labelled 公開情報. -->
+<body data-confidentiality="1" data-handling="公開情報">
 
 <!-- Pattern: cover -->
 <section class="slide" data-layout="cover">
@@ -274,6 +276,58 @@ bash install.sh</code></pre>
   </div>
 </section>
 
+<!-- Pattern: section -->
+<section class="slide" data-layout="section">
+  <h2>これから決めること</h2>
+</section>
+
+<!-- Pattern: decisions to tick -->
+<section class="slide">
+  <div class="dads-heading" data-size="28" data-rule="4">
+    <h2 class="dads-heading__heading">3 つのことが、まだ決まっていない</h2>
+  </div>
+  <div class="slide__body">
+    <div class="dads-table deck-table-fill" data-size="dense" data-selectable>
+      <table class="dads-table__table">
+        <thead>
+          <tr>
+            <th class="dads-table__col-header" scope="col">決定</th>
+            <th class="dads-table__col-header" scope="col">決めること</th>
+            <th class="dads-table__col-header" scope="col">選択肢</th>
+          </tr>
+        </thead>
+        <tbody data-cell-border="bottom">
+          <tr>
+            <td>
+              <label class="dads-checkbox" data-size="sm">
+                <span class="dads-checkbox__checkbox"><input class="dads-checkbox__input" type="checkbox"></span>
+              </label>
+            </td>
+            <td>ブラウザでの検査（<code>check.cjs</code>）を CI で実行するか</td><td>CI に Playwright を入れる／手元でだけ実行する（いま）</td>
+          </tr>
+          <tr>
+            <td>
+              <label class="dads-checkbox" data-size="sm">
+                <span class="dads-checkbox__checkbox"><input class="dads-checkbox__input" type="checkbox"></span>
+              </label>
+            </td>
+            <td>ページ形式で、分類の表示を印刷の全ページに出すか</td><td>各ページに繰り返す／1 ページ目だけ（いま）</td>
+          </tr>
+          <tr>
+            <td>
+              <label class="dads-checkbox" data-size="sm">
+                <span class="dads-checkbox__checkbox"><input class="dads-checkbox__input" type="checkbox"></span>
+              </label>
+            </td>
+            <td>決めることのチェックを、複数の人で共有するか</td><td>ブラウザごとに保存（いま）／外部に保存</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
 <script defer src="base/slide.js"></script>
+<script defer src="base/deck.js"></script>
 </body>
 </html>
