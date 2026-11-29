@@ -2,8 +2,9 @@
 // Open presentation files in a headless browser and report what a reader
 // would see wrong: content cut off at the edge of a slide, a tree diagram
 // that has to scroll, a table of contents with no chapters, a chapter with
-// no name, a page that scrolls sideways on a phone, a file that failed to
-// load, a script error.
+// no name, a classification mark that is missing or has no valid level, a
+// page that scrolls sideways on a phone, a file that failed to load, a
+// script error.
 //
 // Usage: node check.cjs [--screenshots <dir>] <file.html>...
 // A file with elements of class "slide" is checked as the slide format, any
@@ -56,9 +57,34 @@ async function open(browser, file, [width, height], problems) {
   return { page, label };
 }
 
+// The classification mark declared on <body> (see base/deck.js): its level
+// must be 1, 2, or 3, and deck.js must have shown it on every slide, or on
+// the page.
+async function checkMark(page, label, problems) {
+  const result = await page.evaluate(() => {
+    const level = document.body.dataset.confidentiality;
+    if (level === undefined) return null;
+    const slides = [...document.querySelectorAll(".slide")];
+    const unmarked = slides.length
+      ? slides.flatMap((slide, index) => (slide.querySelector(".deck-mark") ? [] : [index + 1]))
+      : document.querySelector(".deck-mark") ? [] : [0];
+    return { level, unmarked };
+  });
+  if (!result) return;
+  if (!["1", "2", "3", "１", "２", "３"].includes(result.level.trim())) {
+    problems.push(`${label}: data-confidentiality is "${result.level}", not 1, 2, or 3`);
+  }
+  if (result.unmarked.includes(0)) {
+    problems.push(`${label}: the page has no classification mark; link base/deck.js`);
+  } else if (result.unmarked.length > 0) {
+    problems.push(`${label}: slide(s) ${result.unmarked.join(", ")} have no classification mark; link base/deck.js`);
+  }
+}
+
 async function checkSlides(browser, file, problems, shots) {
   for (const viewport of SLIDE_VIEWPORTS) {
     const { page, label } = await open(browser, file, viewport, problems);
+    if (viewport === SLIDE_VIEWPORTS[0]) await checkMark(page, label, problems);
     const result = await page.evaluate(() => {
       const slides = [...document.querySelectorAll(".slide")];
       return slides.map((slide) => {
@@ -106,6 +132,7 @@ async function checkSlides(browser, file, problems, shots) {
 async function checkPage(browser, file, problems, shots) {
   for (const viewport of PAGE_VIEWPORTS) {
     const { page, label } = await open(browser, file, viewport, problems);
+    if (viewport === PAGE_VIEWPORTS[0]) await checkMark(page, label, problems);
     const sideways = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

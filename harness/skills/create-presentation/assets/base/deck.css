@@ -76,6 +76,35 @@ code {
 }
 
 /*
+ * The classification mark that deck.js adds: 機密性N情報 and the handling
+ * scope in one box, at the top right of a slide or of the page.
+ */
+.deck-mark {
+  display: flex;
+  flex: none;
+  order: 1;
+  width: fit-content;
+  margin: 0 0 0 auto;
+  border: 1px solid var(--color-neutral-solid-gray-800);
+  color: var(--color-neutral-solid-gray-800);
+  font-size: calc(14 / 16 * 1rem);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.deck-mark > span {
+  padding: calc(2 / 16 * 1rem) calc(8 / 16 * 1rem);
+}
+
+.deck-mark > span:first-child {
+  font-weight: bold;
+}
+
+.deck-mark > span + span {
+  border-left: 1px solid var(--color-neutral-solid-gray-800);
+}
+
+/*
  * A tick and the highlight of a ticked row are drawn with background
  * colours, which browsers leave out of print unless told otherwise.
  */

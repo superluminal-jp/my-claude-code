@@ -87,7 +87,15 @@ const slides = Array.from(document.querySelectorAll(".slide"));
     head.className = "slide__running-head";
     head.setAttribute("aria-hidden", "true");
     head.append(chapter.number, ...contentOf(chapter.heading));
-    slide.append(head);
+    // The row in the top padding, shared with the classification mark that
+    // deck.js adds; whichever script runs first makes it.
+    let row = slide.querySelector(":scope > .slide__header");
+    if (!row) {
+      row = document.createElement("div");
+      row.className = "slide__header";
+      slide.append(row);
+    }
+    row.prepend(head);
   }
 }
 

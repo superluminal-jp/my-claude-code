@@ -37,7 +37,7 @@ HTML は、DADS のサンプルと同じく Google Fonts から Noto Sans JP を
 |---|---|
 | `dads/` | 資料が使う DADS のファイル（`global.css`、各コンポーネントの CSS、ライセンス）。スキルの `scripts/copy-dads.sh` が作り直す |
 | `base/deck.css` | 2 形式に共通の、DADS にない要素（段組み、パネル、コードブロック、樹形図、縦の間隔） |
-| `base/deck.js` | 2 形式に共通の、チェックボックスのチェックをブラウザの localStorage に保存するスクリプト。チェックはそのブラウザだけに残り、ファイルには書き込まれない |
+| `base/deck.js` | 2 形式に共通のスクリプト。`<body>` の `data-confidentiality`（1〜3）と `data-limited-to`（取り扱いの範囲）から、右上に「機密性N情報」「〜限り」を表示する。チェックボックスのチェックをブラウザの localStorage に保存する（そのブラウザだけに残り、ファイルには書き込まれない） |
 | `base/slide.css` | スライド形式の土台（固定画面、レイアウト、印刷） |
 | `base/slide.js` | スライド形式の章立て（目次、章の扉の目次、柱）とキー操作。なくてもスクロールと印刷はできるが、目次は空になる |
 | `base/page.css` | ページ形式の土台（本文の幅、節の間隔、印刷） |

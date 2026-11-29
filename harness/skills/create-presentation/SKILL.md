@@ -14,6 +14,7 @@ Settle these with the person, in one message, when the request does not say:
 - **Format**: slides, a page, or both. Slides suit a talk; a page suits material read alone.
 - **Content**: the source to explain, the reader, and the one thing the reader should keep.
 - **Language** of the material. Set `lang` on `<html>` to match.
+- **Classification**: the confidentiality level, 1, 2, or 3 (2 unless the person says otherwise), and the handling scope, such as 組織内 or チーム内. See "Classification mark".
 
 The templates load Noto Sans JP from Google Fonts as the DADS samples do. Say so before the first run in a project; to stay offline, remove the three font lines from `<head>`.
 
@@ -53,6 +54,10 @@ The cover is white with the key colour as an accent only. Do not fill a slide wi
 ## Chapters
 
 `base/slide.js` builds the chapters from the `<h2>` of each `section` slide when the slides open: the numbered list on the `toc` slide, linked to each chapter; the same list on each `section` slide, with that chapter in the key colour; and the chapter's number and name above the heading of each slide in it. Write a chapter's name only in its `section` slide, and no chapter number or list of chapters anywhere: to add, rename, or reorder chapters, change the `section` slides. Slides before the first `section` slide belong to no chapter. The `toc` slide holds about six chapters.
+
+## Classification mark
+
+`<body data-confidentiality="2" data-limited-to="組織内">` declares the mark once; `base/deck.js` shows 機密性2情報 and 組織内限り in one box at the top right of every slide, or of the page. `data-limited-to` is the scope before 限り; leave it out when there is none. Leave out both attributes only when the material is outside such a scheme. In the page format the mark is at the top of the page only, not on each printed page.
 
 ## Decisions to tick
 
