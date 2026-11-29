@@ -76,6 +76,21 @@ code {
 }
 
 /*
+ * A tick and the highlight of a ticked row are drawn with background
+ * colours, which browsers leave out of print unless told otherwise.
+ */
+.dads-checkbox,
+.dads-table[data-selectable] {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* DADS makes the checkbox column narrow; keep its header on one line. */
+.dads-table[data-selectable] th:first-child {
+  white-space: nowrap;
+}
+
+/*
  * Tree diagram: DADS has no such component. The markup is a nested list, so
  * the hierarchy is still read correctly without this stylesheet.
  *
