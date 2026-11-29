@@ -143,6 +143,15 @@ echo keep >"$target/commands/own-command.md"
 echo keep >"$target/settings.json"
 echo stale >"$target/rules/stale.md"
 echo stale >"$target/agents/stale.md"
+# The Claude desktop app keeps the skills it syncs from claude.ai in
+# skills/synced/; it is the app's, so every install carries it over as it is.
+mkdir -p "$target/skills/synced/account/app-skill"
+echo app >"$target/skills/synced/account/app-skill/SKILL.md"
+touch "$target/skills/synced/.bucket-account"
+synced_ok() {
+  [ "$(cat "$target/skills/synced/account/app-skill/SKILL.md" 2>/dev/null)" = app ] \
+    && [ -e "$target/skills/synced/.bucket-account" ]
+}
 # Install from a copy of the source that carries files which are not
 # configuration, to see that they are left out.
 mkdir "$WORK_DIR/repo"
@@ -167,7 +176,7 @@ done
 for rel in CLAUDE.md rules agents skills; do
   src="$REPO_DIR/harness/$rel"
   if [ -d "$src" ]; then
-    diff -r -x .DS_Store -x .claude "$src" "$target/$rel" >/dev/null \
+    diff -r -x .DS_Store -x .claude -x synced "$src" "$target/$rel" >/dev/null \
       || fail "$rel in the target differs from harness/$rel"
   else
     cmp -s "$src" "$target/$rel" || fail "$rel in the target differs from harness/$rel"
@@ -176,6 +185,7 @@ done
 [ ! -e "$target/rules/stale.md" ] || fail "a rule removed from harness/ survived the install"
 [ ! -e "$target/agents/stale.md" ] || fail "an agent removed from harness/ survived the install"
 [ ! -e "$target/skills/stale-skill" ] || fail "a skill removed from harness/ survived the install"
+synced_ok || fail "the app's skills/synced/ did not survive the install"
 # The check script of the skill is run by path, so it has to stay readable.
 [ -r "$target/skills/create-presentation/scripts/check.cjs" ] || fail "the skill's script was not installed"
 [ "$(cat "$target/commands/own-command.md")" = keep ] || fail "commands/ was touched"
@@ -186,6 +196,7 @@ done
 
 CLAUDE_CONFIG_DIR="$target" bash "$REPO_DIR/install.sh" >/dev/null \
   || fail "a second install run failed"
+synced_ok || fail "the app's skills/synced/ did not survive a second install"
 
 echo "== a failed install leaves the installed files as they were"
 failing="$WORK_DIR/failing-repo"
@@ -202,5 +213,16 @@ chmod 644 "$failing/harness/rules/unreadable.md"
 cmp -s "$REPO_DIR/harness/CLAUDE.md" "$target/CLAUDE.md" || fail "a failed install changed CLAUDE.md"
 [ -f "$target/rules/standards.md" ] || fail "a failed install removed the installed rules"
 [ -z "$(find "$target" -maxdepth 1 -name '.install-new.*')" ] || fail "a failed install left its staging directory"
+synced_ok || fail "a failed install changed the app's skills/synced/"
+# A skill of the harness named synced would land in the app's directory.
+collide="$WORK_DIR/collide-repo"
+mkdir -p "$collide/harness/rules" "$collide/harness/agents" "$collide/harness/skills/synced"
+cp "$REPO_DIR/install.sh" "$collide/install.sh"
+echo new >"$collide/harness/CLAUDE.md"
+if CLAUDE_CONFIG_DIR="$target" bash "$collide/install.sh" >/dev/null 2>&1; then
+  fail "install.sh accepted a harness skill named synced"
+fi
+synced_ok || fail "a harness skill named synced changed the app's skills/synced/"
+cmp -s "$REPO_DIR/harness/CLAUDE.md" "$target/CLAUDE.md" || fail "a refused install changed CLAUDE.md"
 
 echo "All checks passed."
