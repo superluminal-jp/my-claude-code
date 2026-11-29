@@ -21,7 +21,7 @@ Installing requires Bash; running the checks also requires Python 3. Start a new
 | `CLAUDE.md` | Replaced |
 | `rules/` | Replaced; a rule removed here is removed there |
 | `agents/` | Replaced; an agent removed here is removed there |
-| `skills/` | Replaced; a skill removed here is removed there, and so is any skill placed there some other way |
+| `skills/` | Replaced; a skill removed here is removed there, and so is any skill placed there some other way, except `skills/synced/`, where the Claude desktop app keeps the skills it syncs from claude.ai, which is carried over as it is |
 
 Everything else under `~/.claude/` is left untouched, including `settings.json` and `commands/`: permissions, sandbox, hooks, plugins, and MCP servers are not managed by `install.sh`. Every user-level skill lives in `harness/skills/`; one added to `~/.claude/skills/` by hand is removed by the next install. The one plugin of this repository is installed with Claude Code's own plugin commands, as described under [The `writing-check` plugin](#the-writing-check-plugin). Set `CLAUDE_CONFIG_DIR` to install to another directory.
 
