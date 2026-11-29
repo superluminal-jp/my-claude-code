@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Open presentation files in a headless browser and report what a reader
 // would see wrong: content cut off at the edge of a slide, a tree diagram
-// that has to scroll, a page that scrolls sideways on a phone, a file that
-// failed to load, a script error.
+// that has to scroll, a table of contents with no chapters, a chapter with
+// no name, a page that scrolls sideways on a phone, a file that failed to
+// load, a script error.
 //
 // Usage: node check.cjs [--screenshots <dir>] <file.html>...
 // A file with elements of class "slide" is checked as the slide format, any
@@ -71,10 +72,19 @@ async function checkSlides(browser, file, problems, shots) {
         const clipped = [...slide.querySelectorAll(".deck-tree")].some(
           (tree) => tree.scrollWidth > tree.clientWidth + 1 || tree.scrollHeight > tree.clientHeight + 1,
         );
-        return { over, clipped };
+        // slide.js fills a toc slide from the h2 of each section slide.
+        const emptyToc = slide.dataset.layout === "toc" && !slide.querySelector("li");
+        const untitled = slide.dataset.layout === "section" && !slide.querySelector("h2");
+        return { over, clipped, emptyToc, untitled };
       });
     });
-    result.forEach(({ over, clipped }, index) => {
+    result.forEach(({ over, clipped, emptyToc, untitled }, index) => {
+      if (emptyToc) {
+        problems.push(`${label}: slide ${index + 1} is a table of contents with no chapters listed`);
+      }
+      if (untitled) {
+        problems.push(`${label}: slide ${index + 1} opens a chapter but has no h2 to name it`);
+      }
       if (over > TOLERANCE) {
         problems.push(`${label}: slide ${index + 1} content runs ${Math.round(over)}px past the slide`);
       }

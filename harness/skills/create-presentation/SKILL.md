@@ -43,11 +43,16 @@ The templates load Noto Sans JP from Google Fonts as the DADS samples do. Say so
 | `data-layout` | Use |
 |---|---|
 | `cover` | The first slide: title and one line under it |
-| `section` | Opens a chapter |
+| `toc` | The table of contents: only its heading is written |
+| `section` | Opens a chapter, which runs to the next `section` slide: only an `<h2>` with the chapter's name is written |
 | `statement` | One sentence the audience should keep |
 | (none) | A heading and a body in `<div class="slide__body">` |
 
 The cover is white with the key colour as an accent only. Do not fill a slide with the key colour: it is tiring to look at on a screen.
+
+## Chapters
+
+`base/slide.js` builds the chapters from the `<h2>` of each `section` slide when the slides open: the numbered list on the `toc` slide, linked to each chapter; the same list on each `section` slide, with that chapter in the key colour; and the chapter's number and name above the heading of each slide in it. Write a chapter's name only in its `section` slide, and no chapter number or list of chapters anywhere: to add, rename, or reorder chapters, change the `section` slides. Slides before the first `section` slide belong to no chapter. The `toc` slide holds about six chapters.
 
 ## What `deck.css` adds
 

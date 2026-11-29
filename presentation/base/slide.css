@@ -107,11 +107,48 @@ body {
 
 /*
  * Layout: section. Opens a chapter. White like every other slide, with a
- * band of the key colour on the left as the only accent.
+ * band of the key colour on the left as the only accent. slide.js shows the
+ * list of chapters here, the same list as on the toc slide, with this
+ * chapter in the key colour and the others in grey.
  */
 .slide[data-layout="section"] {
   justify-content: center;
   border-left: calc(24 / 16 * 1rem) solid var(--color-key-900);
+}
+
+.slide[data-layout="section"] .dads-toc li {
+  color: var(--color-neutral-solid-gray-536);
+}
+
+.slide[data-layout="section"] .dads-toc li[aria-current] {
+  color: var(--color-key-900);
+  font-weight: bold;
+}
+
+/* The section slide's own heading, moved into the list by slide.js. */
+.slide[data-layout="section"] .dads-toc h2 {
+  display: inline;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/*
+ * The running head: the chapter of the slide, above the heading. slide.js
+ * adds it to each slide of a chapter. It sits in the top padding because
+ * content that outgrows the body runs down into the bottom padding, not up.
+ */
+.slide__running-head {
+  position: absolute;
+  top: calc(14 / 16 * 1rem);
+  left: calc(56 / 16 * 1rem);
+  right: calc(56 / 16 * 1rem);
+  overflow: hidden;
+  color: var(--color-neutral-solid-gray-600);
+  font-size: calc(14 / 16 * 1rem);
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* Layout: statement. One sentence the audience should keep. */

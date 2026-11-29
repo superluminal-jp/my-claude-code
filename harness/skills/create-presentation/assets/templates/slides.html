@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="dads/components/step-navigation/step-navigation.css">
 <link rel="stylesheet" href="dads/components/blockquote/blockquote.css">
 <link rel="stylesheet" href="dads/components/link/link.css">
+<link rel="stylesheet" href="dads/components/toc/toc.css">
 <!-- The base in this directory. -->
 <link rel="stylesheet" href="base/deck.css">
 <link rel="stylesheet" href="base/slide.css">
@@ -32,17 +33,10 @@
   <p class="dads-u-std-24N-150">この資料が伝えることを 1 行で書く</p>
 </section>
 
-<!-- Pattern: agenda (numbered list) -->
-<section class="slide">
+<!-- Pattern: table of contents. slide.js lists the chapters here, one per section slide; write only the heading. -->
+<section class="slide" data-layout="toc">
   <div class="dads-heading" data-size="28" data-rule="4">
-    <h2 class="dads-heading__heading">この資料の内容</h2>
-  </div>
-  <div class="slide__body" data-align="center">
-    <ul class="dads-list dads-u-std-24N-150" data-marker="number" data-spacing="12">
-      <li><span>1. </span>最初の話題</li>
-      <li><span>2. </span>次の話題</li>
-      <li><span>3. </span>最後の話題</li>
-    </ul>
+    <h2 class="dads-heading__heading">目次</h2>
   </div>
 </section>
 
@@ -55,12 +49,9 @@
   <p class="dads-u-std-16N-170">出典：資料の名前</p>
 </section>
 
-<!-- Pattern: section -->
+<!-- Pattern: section. Opens a chapter, which runs to the next section slide. Write only the chapter's name: slide.js numbers it, shows the table of contents here with this chapter marked, and puts the name above the heading of each slide of the chapter. -->
 <section class="slide" data-layout="section">
-  <hgroup class="dads-heading" data-size="45">
-    <p class="dads-heading__shoulder">第 1 部</p>
-    <h2 class="dads-heading__heading">章の題名</h2>
-  </hgroup>
+  <h2>最初の話題</h2>
 </section>
 
 <!-- Pattern: title and table -->
@@ -144,6 +135,11 @@
       </ul>
     </div>
   </div>
+</section>
+
+<!-- Pattern: section -->
+<section class="slide" data-layout="section">
+  <h2>次の話題</h2>
 </section>
 
 <!-- Pattern: two columns (description list and note) -->
@@ -238,6 +234,11 @@ command two</code></pre>
       </div>
     </div>
   </div>
+</section>
+
+<!-- Pattern: section -->
+<section class="slide" data-layout="section">
+  <h2>最後の話題</h2>
 </section>
 
 <!-- Pattern: title and list, closing -->
