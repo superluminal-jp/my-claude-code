@@ -57,7 +57,7 @@ The cover is white with the key colour as an accent only. Do not fill a slide wi
 
 ## Classification mark
 
-`<body data-confidentiality="2" data-limited-to="組織内">` declares the mark once; `base/deck.js` shows 機密性2情報 and 組織内限り in one box at the top right of every slide, or of the page. `data-limited-to` is the scope before 限り; leave it out when there is none. Leave out both attributes only when the material is outside such a scheme. In the page format the mark is at the top of the page only, not on each printed page.
+`<body data-confidentiality="2" data-limited-to="組織内">` declares the mark once; `base/deck.js` shows 機密性2情報 and 組織内限り in one box at the top right of every slide, or of the page. `data-limited-to` is the scope before 限り; leave it out when there is none. `data-handling` is a label shown as written, for one that is not a scope, such as 公開情報 for public material. Leave out both attributes only when the material is outside such a scheme. In the page format the mark is at the top of the page only, not on each printed page.
 
 ## Decisions to tick
 

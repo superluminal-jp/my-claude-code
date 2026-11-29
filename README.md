@@ -107,7 +107,7 @@ The plugin needs Python 3. Claude Code reads it in place from this checkout: an 
 |---|---|
 | `SKILL.md` | The steps, the rules that keep the material working, and the slide layouts |
 | `references/components.md` | Which DADS components suit slides, a page, or neither |
-| `assets/base/` | What DADS does not provide: the slide canvas, columns, panels, a code block, tree diagrams, the script that builds the table of contents, the chapter openers, and each slide's running head from the chapter names, and the script that shows the classification mark (機密性N情報 and its handling scope) and keeps the ticks of a table of decisions in the browser |
+| `assets/base/` | What DADS does not provide: the slide canvas, columns, panels, a code block, tree diagrams, the script that builds the table of contents, the chapter openers, and each slide's running head from the chapter names, and the script that shows the classification mark (機密性N情報 with its handling scope or a label such as 公開情報) and keeps the ticks of a table of decisions in the browser |
 | `assets/templates/` | One slide file and one page file that show every pattern |
 | `assets/dads/` | A copy of the DADS components that suit either format, from one tagged release: the license, `global.css`, and each component's stylesheet, sample HTML, and script |
 | `scripts/copy-dads.sh` | Copies into a project the DADS files its material links |
