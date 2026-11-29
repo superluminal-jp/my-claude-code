@@ -114,8 +114,13 @@ code {
   -webkit-print-color-adjust: exact;
 }
 
-/* DADS makes the checkbox column narrow; keep its header on one line. */
-.dads-table[data-selectable] th:first-child {
+/*
+ * Keep each column header on one line, so that each column is at least as
+ * wide as its header. Japanese text may break between any two characters, so
+ * without this, long text in one column squeezes a short column such as 期限
+ * to one character per line; DADS also makes the checkbox column narrow.
+ */
+.dads-table[data-selectable] thead th {
   white-space: nowrap;
 }
 
