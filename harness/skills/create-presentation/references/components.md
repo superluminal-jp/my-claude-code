@@ -17,7 +17,7 @@ Which of the 43 components of the DADS HTML components suit each format. The ski
 | `step-navigation` | Yes | Yes | The steps of a procedure |
 | `notification-banner` | Limited | Yes | Emphasis. On slides, without the close button |
 | `resource-list` | Limited | Yes | A list of sources. On slides, a few items |
-| `toc` | Limited | Yes | On slides, one agenda slide |
+| `toc` | Limited | Yes | On slides, the list of chapters that `slide.js` builds on the `toc` and `section` slides |
 | `breadcrumb` | Limited | Limited | Position within chapters, or within several pages |
 | `button` | Limited | Limited | A call to action that is a link |
 | `accordion` | No | Yes | Detail that may stay closed |

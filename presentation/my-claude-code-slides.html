@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="dads/components/step-navigation/step-navigation.css">
 <link rel="stylesheet" href="dads/components/blockquote/blockquote.css">
 <link rel="stylesheet" href="dads/components/link/link.css">
+<link rel="stylesheet" href="dads/components/toc/toc.css">
 <!-- This directory. -->
 <link rel="stylesheet" href="base/deck.css">
 <link rel="stylesheet" href="base/slide.css">
@@ -32,19 +33,16 @@
   <p class="dads-u-std-24N-150">すべてのプロジェクトに適用する設定を、Git で管理する</p>
 </section>
 
-<!-- Pattern: agenda (numbered list) -->
-<section class="slide">
+<!-- Pattern: table of contents -->
+<section class="slide" data-layout="toc">
   <div class="dads-heading" data-size="28" data-rule="4">
     <h2 class="dads-heading__heading">この資料の内容</h2>
   </div>
-  <div class="slide__body" data-align="center">
-    <ul class="dads-list dads-u-std-24N-150" data-marker="number" data-spacing="12">
-      <li><span>1. </span>このリポジトリが何をするか</li>
-      <li><span>2. </span><code>harness/</code> に何が入っているか</li>
-      <li><span>3. </span>インストールの手順</li>
-      <li><span>4. </span>設計の方針と、含めていないもの</li>
-    </ul>
-  </div>
+</section>
+
+<!-- Pattern: section -->
+<section class="slide" data-layout="section">
+  <h2>このリポジトリが何をするか</h2>
 </section>
 
 <!-- Pattern: statement (one sentence, with its source) -->
@@ -58,10 +56,7 @@
 
 <!-- Pattern: section -->
 <section class="slide" data-layout="section">
-  <hgroup class="dads-heading" data-size="45">
-    <p class="dads-heading__shoulder">第 2 部</p>
-    <h2 class="dads-heading__heading"><code>harness/</code> の内容</h2>
-  </hgroup>
+  <h2><code>harness/</code> に何が入っているか</h2>
 </section>
 
 <!-- Pattern: title and table -->
@@ -187,6 +182,11 @@
   </div>
 </section>
 
+<!-- Pattern: section -->
+<section class="slide" data-layout="section">
+  <h2>インストールの手順</h2>
+</section>
+
 <!-- Pattern: steps and code -->
 <section class="slide">
   <div class="dads-heading" data-size="28" data-rule="4">
@@ -225,6 +225,11 @@
 cd my-claude-code
 bash install.sh</code></pre>
   </div>
+</section>
+
+<!-- Pattern: section -->
+<section class="slide" data-layout="section">
+  <h2>設計の方針と、含めていないもの</h2>
 </section>
 
 <!-- Pattern: three panels -->
