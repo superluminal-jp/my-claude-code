@@ -134,15 +134,25 @@ body {
 }
 
 /*
- * The running head: the chapter of the slide, above the heading. slide.js
- * adds it to each slide of a chapter. It sits in the top padding because
- * content that outgrows the body runs down into the bottom padding, not up.
+ * The row in the top padding: the running head at the left, which slide.js
+ * adds to each slide of a chapter, and the classification mark at the right,
+ * which deck.js adds. It sits in the top padding because content that
+ * outgrows the body runs down into the bottom padding, not up.
  */
-.slide__running-head {
+.slide__header {
   position: absolute;
-  top: calc(14 / 16 * 1rem);
+  top: calc(8 / 16 * 1rem);
   left: calc(56 / 16 * 1rem);
   right: calc(56 / 16 * 1rem);
+  display: flex;
+  align-items: center;
+  gap: calc(16 / 16 * 1rem);
+}
+
+/* The running head: the chapter of the slide. */
+.slide__running-head {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   color: var(--color-neutral-solid-gray-600);
   font-size: calc(14 / 16 * 1rem);
