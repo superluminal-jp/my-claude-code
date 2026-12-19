@@ -123,7 +123,9 @@ for row_start in '| Deciding what one change contains | Google Engineering Pract
   '| Reading content from outside the project | OWASP Top 10 for LLM Applications 2025, LLM01 "Prompt Injection", mitigation 6:' \
   '| Deciding whether to delegate to a subagent | Claude Code'"'"'s subagent documentation, "Choose between subagents and main conversation":' \
   '| Writing the brief for a subagent | The model provider'"'"'s official prompting guidance' \
-  '| Structuring anything longer than a short answer | The Minto Pyramid Principle:' \
+  '| Structuring an answer longer than a short reply, or a document, one kept in a repository included | The Minto Pyramid Principle, IMRaD, or the two combined, by default' \
+  '| Building a Minto pyramid | The Minto Pyramid Principle:' \
+  '| Building an IMRaD report | IMRaD, as the ICMJE Recommendations describe it' \
   '| Using an abbreviation or an unfamiliar term | Google developer documentation style guide, "Abbreviations"' \
   '| Using "this", "that", or "it" | Google developer documentation style guide, "Pronouns":' \
   '| Choosing a list or a table | Google developer documentation style guide, "Lists" and "Tables":' \
@@ -152,6 +154,16 @@ done
 for phrase in "Delegate for one of three reasons" "Write the brief for a reader"; do
   gone rules/delegation.md "$phrase"
 done
+
+echo "== Minto, IMRaD, or both are the default structure, and the rows say what each structure is"
+for phrase in "has a form of its own" "situation, complication, question, answer" "by deduction" "by induction" \
+  "time, structure, or degree" "Introduction" "Methods" "Results" "Discussion"; do
+  grep -qF "$phrase" "$std" || fail "rules/standards.md does not say: $phrase"
+done
+if grep -qF "| The structure of a document |" "$std"; then
+  fail "rules/standards.md still has the row that the default structure replaced"
+fi
+grep -qF "Minto" "$reminder" || fail "reminder.md does not name the default structure"
 
 echo "== the writing-check plugin"
 python3 "$REPO_DIR/tests/test_writing_check.py" 2>&1 | grep -v "^$"
