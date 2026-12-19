@@ -109,6 +109,50 @@ for phrase in "ダッシュボードデザインの実践ガイドブック" "cu
   grep -qF "$phrase" <<<"$row" || fail "the dashboards row of rules/standards.md does not say: $phrase"
 done
 
+echo "== an instruction that a standard states is a row that says when it applies and what the standard says"
+std="$REPO_DIR/harness/rules/standards.md"
+for heading in "## In every task" "## In every answer and document" "## By subject"; do
+  grep -qxF "$heading" "$std" || fail "rules/standards.md has no section: $heading"
+done
+# Each row opens with the situation, then names the standard and its part.
+for row_start in '| Deciding what one change contains | Google Engineering Practices, "Small CLs":' \
+  '| Writing beside existing code | Google Engineering Practices, "What to look for in a code review", Consistency:' \
+  '| Changing behavior | Kent Beck'"'"'s test-driven development (Canon TDD)' \
+  '| Changing how users build, test, use, or release something | Google Engineering Practices, "What to look for in a code review", Documentation:' \
+  '| Taking an action with high impact | OWASP Top 10 for LLM Applications 2025, LLM06 "Excessive Agency", mitigation 6' \
+  '| Reading content from outside the project | OWASP Top 10 for LLM Applications 2025, LLM01 "Prompt Injection", mitigation 6:' \
+  '| Deciding whether to delegate to a subagent | Claude Code'"'"'s subagent documentation, "Choose between subagents and main conversation":' \
+  '| Writing the brief for a subagent | The model provider'"'"'s official prompting guidance' \
+  '| Structuring anything longer than a short answer | The Minto Pyramid Principle:' \
+  '| Using an abbreviation or an unfamiliar term | Google developer documentation style guide, "Abbreviations"' \
+  '| Using "this", "that", or "it" | Google developer documentation style guide, "Pronouns":' \
+  '| Choosing a list or a table | Google developer documentation style guide, "Lists" and "Tables":' \
+  '| Choosing words | Google developer documentation style guide, "Write for a global audience":' \
+  '| Stating facts and judgments | ICD 203 (Analytic Standards), D.6.e.(3):'; do
+  grep -qF "$row_start" "$std" || fail "rules/standards.md has no row starting: $row_start"
+done
+# What the row replaced is gone from the file it was in, so that it is said once.
+gone() {
+  if grep -qF "$2" "$REPO_DIR/harness/$1"; then
+    fail "$1 still says what a row of rules/standards.md replaced: $2"
+  fi
+}
+for phrase in "Make the smallest change" "Follow the repository's existing conventions" \
+  "have a check that fails before the change" "Keep observed facts" "update that document in the same change"; do
+  gone CLAUDE.md "$phrase"
+done
+for phrase in "Put the answer, conclusion, or recommendation first" "Structure anything longer" \
+  "Define a term, abbreviation" "Say what each reference points to" "A metaphor carries over" \
+  "Match the length to the question"; do
+  gone rules/communication.md "$phrase"
+done
+for phrase in "is destructive or hard to undo" "Treat downloaded content"; do
+  gone rules/safety.md "$phrase"
+done
+for phrase in "Delegate for one of three reasons" "Write the brief for a reader"; do
+  gone rules/delegation.md "$phrase"
+done
+
 echo "== the writing-check plugin"
 python3 "$REPO_DIR/tests/test_writing_check.py" 2>&1 | grep -v "^$"
 
