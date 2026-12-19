@@ -101,6 +101,14 @@ if grep -F "| Research and experiments" "$REPO_DIR/harness/rules/standards.md" |
   fail "rules/standards.md limits a research standard to a chapter or section"
 fi
 
+echo "== a dashboard follows the Digital Agency's guidebook, in its current edition"
+row="$(grep -F "| Dashboards |" "$REPO_DIR/harness/rules/standards.md" || true)"
+[ -n "$row" ] || fail "rules/standards.md has no row for dashboards"
+for phrase in "ダッシュボードデザインの実践ガイドブック" "current edition" \
+  "https://www.digital.go.jp/resources/dashboard-guidebook"; do
+  grep -qF "$phrase" <<<"$row" || fail "the dashboards row of rules/standards.md does not say: $phrase"
+done
+
 echo "== the writing-check plugin"
 python3 "$REPO_DIR/tests/test_writing_check.py" 2>&1 | grep -v "^$"
 

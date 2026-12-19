@@ -13,6 +13,7 @@ Where the project is silent, the established standard for the thing being writte
 | Shell scripts | Google Shell Style Guide for Bash; POSIX for `#!/bin/sh`; ShellCheck |
 | Web interfaces | WCAG 2.2 level AA; WAI-ARIA Authoring Practices; JIS X 8341-3 for Japanese public services |
 | Interfaces for Japanese public services | The Digital Agency Design System (https://design.digital.go.jp/dads/) |
+| Dashboards | The Digital Agency's ダッシュボードデザインの実践ガイドブック, current edition (https://www.digital.go.jp/resources/dashboard-guidebook), when a dashboard is planned, built, or reviewed: its three steps (requirements, prototyping, implementation), its choice of chart and color palette, its two principles of chart design (the viewer finds what they want to know, and is not misled), and its checklist for the finished dashboard. It covers the visualization, not the preparation of data |
 | HTTP APIs | OpenAPI Specification; RFC 9110 (HTTP Semantics); RFC 9457 (Problem Details) for error responses |
 | The structure of an application | The Twelve-Factor App |
 | Dates, times, and text encoding | ISO 8601 / RFC 3339 timestamps in UTC; UTF-8 |
