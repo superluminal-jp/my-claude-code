@@ -89,11 +89,17 @@ for phrase in "how an answer is thought out as well as how it is written" "do no
   grep -qF "$phrase" "$REPO_DIR/harness/rules/standards.md" || fail "rules/standards.md does not say: $phrase"
 done
 
-echo "== an experiment is planned and recorded by a named standard"
-for phrase in "| Experiments, computational ones included |" \
-  "NIST/SEMATECH e-Handbook of Statistical Methods, chapter 5" "the seven steps of 5.1.3"; do
+echo "== research and experiments follow named standards, each as a whole"
+for phrase in "| Research and experiments, computational ones included |" \
+  "NIST/SEMATECH e-Handbook of Statistical Methods (Engineering Statistics Handbook)" \
+  "NIH Guidelines and Policies for the Conduct of Research in the Intramural Research Program" \
+  "NIH Checklist of Scientific Record Keeping Best Practices"; do
   grep -qF "$phrase" "$REPO_DIR/harness/rules/standards.md" || fail "rules/standards.md does not say: $phrase"
 done
+# The row names each document as a whole, not one chapter or section of it.
+if grep -F "| Research and experiments" "$REPO_DIR/harness/rules/standards.md" | grep -qE "chapter [0-9]|[0-9]\.[0-9]"; then
+  fail "rules/standards.md limits a research standard to a chapter or section"
+fi
 
 echo "== the writing-check plugin"
 python3 "$REPO_DIR/tests/test_writing_check.py" 2>&1 | grep -v "^$"

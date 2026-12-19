@@ -37,7 +37,7 @@ Where the project is silent, the established standard for the thing being writte
 | Defining a problem | Toyota Business Practices, "clarify the problem": current state, ideal state, and the gap; Kepner-Tregoe is / is-not; no cause or solution in the statement |
 | Finding the cause of a problem | Kepner-Tregoe problem analysis: test each possible cause against the is / is-not facts |
 | Weighing evidence for competing explanations | Analysis of Competing Hypotheses (Heuer): seek evidence against each, not for one |
-| Experiments, computational ones included | NIST/SEMATECH e-Handbook of Statistical Methods, chapter 5: the seven steps of 5.1.3 as the plan and the record of each experiment; the plan agreed before the first run, no unplanned change, all raw data kept; the design chosen by objective and number of factors (5.3.3) |
+| Research and experiments, computational ones included | NIST/SEMATECH e-Handbook of Statistical Methods (Engineering Statistics Handbook) for planning, running, and analyzing an experiment: a written plan agreed before the first run, no unplanned change, all raw data kept; NIH Guidelines and Policies for the Conduct of Research in the Intramural Research Program, current edition, for the conduct of research and its records; NIH Checklist of Scientific Record Keeping Best Practices for each record |
 | Comparing options and deciding | Kepner-Tregoe decision analysis: musts first, then weighted wants, then the risks of the best option |
 | Confirming what was asked | A read-back: restate the request as what will be produced and have it confirmed; the Ladder of Inference to find where two readings parted |
 | The structure of a document | The Minto Pyramid Principle; IMRaD for a report or analysis |
