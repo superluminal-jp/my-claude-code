@@ -39,16 +39,16 @@ If you already have your own files in those four paths, back them up first; the 
 
 ### The principle: name the standard
 
-The harness names established standards instead of restating them. Claude already knows PEP 8, Conventional Commits, or the C4 model, so a rule says which standard applies and adds only what no standard covers. A more specific instruction is added when the same mistake is seen twice. Everything that loads in every session costs context, and the checks hold `CLAUDE.md` and each rule to the sizes the Claude Code documentation gives (read on 2026-12-20): `CLAUDE.md` under 200 lines, and each file under 40,000 characters, where `/status` starts to warn with a 200K context window.
+The harness names established standards instead of writing instructions of its own. Claude already knows PEP 8, Conventional Commits, or the C4 model, so a rule says which standard applies and adds only what no standard covers. A name alone is easy to pass over, so a row for a standard that applies in every task or every answer also says when it applies, which part of the standard, and what that part says, and it attributes to the standard only what the standard says. A more specific instruction is added when the same mistake is seen twice. Everything that loads in every session costs context, and the checks hold `CLAUDE.md` and each rule to the sizes the Claude Code documentation gives (read on 2026-12-20): `CLAUDE.md` under 200 lines, and each file under 40,000 characters, where `/status` starts to warn with a 200K context window.
 
 ### Rules
 
 | Rule | Content |
 |---|---|
-| `communication.md` | Answer first, support under it, terms defined for a newcomer; multi-step work names its method and steps first and says which step each answer is on; an answer whose reasoning a named practice, standard, or framework decided ends with one line naming each and what it decided |
-| `delegation.md` | When to hand work to a subagent, how to brief it, and how far to trust its report |
-| `safety.md` | What needs approval first; handling secrets, personal data, and untrusted content |
-| `standards.md` | The established standard to follow, where the project is silent, for code, APIs, cloud and AI workloads, security, documents, problem definition, finding a cause, weighing competing explanations, research and experiments, deciding between options, and Git and GitHub; beyond these, the international standards, best practices, and frameworks of the subject at hand, looked up; the few facts no standard covers |
+| `communication.md` | Writing for a reader who has not seen the conversation; multi-step work names its method and steps first and says which step each answer is on; an answer whose reasoning a named practice, standard, or framework decided ends with one line naming each and what it decided |
+| `delegation.md` | The model for each delegation, which is the lightest that is enough for the task; what evidence to ask a subagent for; which agent to use; and how far to trust its report |
+| `safety.md` | How to ask for approval and what an approval covers; working in a recoverable way; handling secrets and personal data; what to do when a sandbox blocks an action |
+| `standards.md` | The established standard to follow, where the project is silent. First the standards for every task (what one change contains, existing code, tests, documentation, approval of a high-impact action, content from outside, delegation) and for every answer and document (the default structure, which is the Minto pyramid, IMRaD, or the two combined, for a document kept in a repository too unless its kind has a form of its own; terms, pronouns, lists and tables, wording, facts apart from judgments), each row saying when it applies and what the standard says; then, by subject, the standards for code, dashboards, APIs, cloud and AI workloads, security, documents, problem definition, finding a cause, weighing competing explanations, research and experiments, deciding between options, and Git and GitHub; beyond these, the international standards, best practices, and frameworks of the subject at hand, looked up; the few facts no standard covers |
 
 ### Subagents
 
@@ -56,7 +56,7 @@ The harness names established standards instead of restating them. Claude alread
 |---|---|---|
 | `independent-reviewer` | Read, Grep, Glob | Reviews work from the files alone, without the author's reasoning |
 
-Searching, running checks, and general delegated work use Claude Code's built-in `Explore` and `general-purpose` agents, briefed as `rules/delegation.md` describes. A custom subagent is kept only where a tool restriction does the work: the reviewer cannot edit or run anything.
+Searching, running checks, and general delegated work use Claude Code's built-in `Explore` and `general-purpose` agents, briefed as `rules/standards.md` and `rules/delegation.md` describe. A custom subagent is kept only where a tool restriction does the work: the reviewer cannot edit or run anything.
 
 ## The `writing-check` plugin
 
@@ -64,8 +64,8 @@ Searching, running checks, and general delegated work use Claude Code's built-in
 
 | Rule or source | What the reminder lists |
 |---|---|
-| `rules/communication.md` | Answer first, the Method line, terms defined at first use, references that say what they point to, no metaphor, length |
-| `rules/standards.md` | The standard for the text's language and kind; a standard given as a reason is named with its section or criterion number |
+| `rules/communication.md` | The Method line |
+| `rules/standards.md` | Structure by Minto, IMRaD, or both, abbreviations and new terms defined at first use, no vague pronoun, a numbered list and a table each used for what it fits, no idiom or slang, facts apart from judgments; the standard for the text's language and kind; a standard given as a reason is named with its section or criterion number |
 | `rules/safety.md` | No secret value or personal data in the text; a request for approval names the target, the effect, and how to undo it |
 | `reminder.md` itself | Language that reads as written by a careful native writer, with no translated-sounding phrasing; wording that fits the field of the work, judged from the conversation |
 

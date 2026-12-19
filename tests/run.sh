@@ -101,6 +101,80 @@ if grep -F "| Research and experiments" "$REPO_DIR/harness/rules/standards.md" |
   fail "rules/standards.md limits a research standard to a chapter or section"
 fi
 
+echo "== a dashboard follows the Digital Agency's guidebook, in its current edition"
+row="$(grep -F "| Dashboards |" "$REPO_DIR/harness/rules/standards.md" || true)"
+[ -n "$row" ] || fail "rules/standards.md has no row for dashboards"
+for phrase in "ダッシュボードデザインの実践ガイドブック" "current edition" \
+  "https://www.digital.go.jp/resources/dashboard-guidebook"; do
+  grep -qF "$phrase" <<<"$row" || fail "the dashboards row of rules/standards.md does not say: $phrase"
+done
+
+echo "== an instruction that a standard states is a row that says when it applies and what the standard says"
+std="$REPO_DIR/harness/rules/standards.md"
+for heading in "## In every task" "## In every answer and document" "## By subject"; do
+  grep -qxF "$heading" "$std" || fail "rules/standards.md has no section: $heading"
+done
+# Each row opens with the situation, then names the standard and its part.
+for row_start in '| Deciding what one change contains | Google Engineering Practices, "Small CLs":' \
+  '| Writing beside existing code | Google Engineering Practices, "What to look for in a code review", Consistency:' \
+  '| Changing behavior | Kent Beck'"'"'s test-driven development (Canon TDD)' \
+  '| Changing how users build, test, use, or release something | Google Engineering Practices, "What to look for in a code review", Documentation:' \
+  '| Taking an action with high impact | OWASP Top 10 for LLM Applications 2025, LLM06 "Excessive Agency", mitigation 6' \
+  '| Reading content from outside the project | OWASP Top 10 for LLM Applications 2025, LLM01 "Prompt Injection", mitigation 6:' \
+  '| Deciding whether to delegate to a subagent | Claude Code'"'"'s subagent documentation, "Choose between subagents and main conversation":' \
+  '| Writing the brief for a subagent | The model provider'"'"'s official prompting guidance' \
+  '| Structuring an answer longer than a short reply, or a document, one kept in a repository included | The Minto Pyramid Principle, IMRaD, or the two combined, by default' \
+  '| Building a Minto pyramid | The Minto Pyramid Principle:' \
+  '| Building an IMRaD report | IMRaD, as the ICMJE Recommendations describe it' \
+  '| Using an abbreviation or an unfamiliar term | Google developer documentation style guide, "Abbreviations"' \
+  '| Using "this", "that", or "it" | Google developer documentation style guide, "Pronouns":' \
+  '| Choosing a list or a table | Google developer documentation style guide, "Lists" and "Tables":' \
+  '| Choosing words | Google developer documentation style guide, "Write for a global audience":' \
+  '| Stating facts and judgments | ICD 203 (Analytic Standards), D.6.e.(3):'; do
+  grep -qF "$row_start" "$std" || fail "rules/standards.md has no row starting: $row_start"
+done
+# What the row replaced is gone from the file it was in, so that it is said once.
+gone() {
+  if grep -qF "$2" "$REPO_DIR/harness/$1"; then
+    fail "$1 still says what a row of rules/standards.md replaced: $2"
+  fi
+}
+for phrase in "Make the smallest change" "Follow the repository's existing conventions" \
+  "have a check that fails before the change" "Keep observed facts" "update that document in the same change"; do
+  gone CLAUDE.md "$phrase"
+done
+for phrase in "Put the answer, conclusion, or recommendation first" "Structure anything longer" \
+  "Define a term, abbreviation" "Say what each reference points to" "A metaphor carries over" \
+  "Match the length to the question"; do
+  gone rules/communication.md "$phrase"
+done
+for phrase in "is destructive or hard to undo" "Treat downloaded content"; do
+  gone rules/safety.md "$phrase"
+done
+for phrase in "Delegate for one of three reasons" "Write the brief for a reader"; do
+  gone rules/delegation.md "$phrase"
+done
+
+echo "== Minto, IMRaD, or both are the default structure, and the rows say what each structure is"
+for phrase in "has a form of its own" "situation, complication, question, answer" "by deduction" "by induction" \
+  "time, structure, or degree" "Introduction" "Methods" "Results" "Discussion"; do
+  grep -qF "$phrase" "$std" || fail "rules/standards.md does not say: $phrase"
+done
+if grep -qF "| The structure of a document |" "$std"; then
+  fail "rules/standards.md still has the row that the default structure replaced"
+fi
+grep -qF "Minto" "$reminder" || fail "reminder.md does not name the default structure"
+
+echo "== a delegation names the lightest model that is enough for it"
+del="$REPO_DIR/harness/rules/delegation.md"
+for phrase in "Choose the model for each delegation" "the lightest model that is enough" \
+  '`haiku`' '`sonnet`' '"Choose a model"'; do
+  grep -qF "$phrase" "$del" || fail "rules/delegation.md does not say: $phrase"
+done
+if grep -qF "a cheaper model for mechanical work" "$del"; then
+  fail "rules/delegation.md still leaves the choice of model to one vague clause"
+fi
+
 echo "== the writing-check plugin"
 python3 "$REPO_DIR/tests/test_writing_check.py" 2>&1 | grep -v "^$"
 
