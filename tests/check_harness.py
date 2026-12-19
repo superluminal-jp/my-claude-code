@@ -6,6 +6,11 @@ Exits 0 when every check passes, 1 otherwise. Standard library only.
 
 The limits come from the Claude Code and Agent Skills documentation:
 - CLAUDE.md: target under 200 lines.
+- CLAUDE.md and each rule: under 40,000 characters, the size at which
+  `/status` starts to warn about a file that loads at session start, and past
+  which Claude receives only the start of a file that loads on demand, with a
+  200K context window. The combined size that also draws a warning has no
+  published number, so it is not checked.
 - Rules: `paths` is the only front matter field Claude Code reads.
 - Skills: name of lowercase letters, digits, and hyphens, at most 64
   characters, without "anthropic" or "claude"; description at most 1,024
@@ -21,10 +26,7 @@ import sys
 from pathlib import Path
 
 CLAUDE_MD_MAX_LINES = 200
-ALWAYS_LOADED_RULE_MAX_LINES = 60
-# Lines hide long table rows, so the text loaded in every session (CLAUDE.md
-# and the rules without `paths`) also has a budget in bytes.
-ALWAYS_LOADED_MAX_BYTES = 16_000
+INSTRUCTION_FILE_MAX_CHARS = 40_000
 SKILL_NAME_MAX = 64
 SKILL_DESCRIPTION_MAX = 1024
 SKILL_BODY_MAX_LINES = 500
@@ -83,14 +85,21 @@ def unquote(value: str) -> str:
     return value
 
 
+def check_size(rel: Path | str, text: str, errors: list[str]) -> None:
+    if len(text) >= INSTRUCTION_FILE_MAX_CHARS:
+        errors.append(f"{rel}: {len(text)} characters, not under {INSTRUCTION_FILE_MAX_CHARS}")
+
+
 def check_claude_md(root: Path, errors: list[str]) -> None:
     path = root / "CLAUDE.md"
     if not path.is_file():
         errors.append("CLAUDE.md: missing")
         return
-    lines = path.read_text(encoding="utf-8").splitlines()
+    text = path.read_text(encoding="utf-8")
+    lines = text.splitlines()
     if len(lines) > CLAUDE_MD_MAX_LINES:
         errors.append(f"CLAUDE.md: {len(lines)} lines, over {CLAUDE_MD_MAX_LINES}")
+    check_size("CLAUDE.md", text, errors)
 
 
 def check_rules(root: Path, errors: list[str]) -> None:
@@ -100,6 +109,7 @@ def check_rules(root: Path, errors: list[str]) -> None:
     for path in rules:
         rel = path.relative_to(root)
         text = path.read_text(encoding="utf-8")
+        check_size(rel, text, errors)
         fields, body = split_front_matter(text)
         if text.startswith("---") and fields is None:
             errors.append(f"{rel}: front matter is not closed")
@@ -112,31 +122,6 @@ def check_rules(root: Path, errors: list[str]) -> None:
             errors.append(f"{rel}: `paths` is empty")
         if not body.strip():
             errors.append(f"{rel}: empty body")
-        if "paths" not in fields:
-            count = len(body.splitlines())
-            if count > ALWAYS_LOADED_RULE_MAX_LINES:
-                errors.append(
-                    f"{rel}: {count} lines load in every session; "
-                    f"keep it under {ALWAYS_LOADED_RULE_MAX_LINES} or scope it with `paths`"
-                )
-
-
-def check_always_loaded_size(root: Path, errors: list[str]) -> None:
-    total = 0
-    paths = [root / "CLAUDE.md", *sorted((root / "rules").rglob("*.md"))]
-    for path in paths:
-        if not path.is_file():
-            continue
-        text = path.read_text(encoding="utf-8")
-        fields, _ = split_front_matter(text)
-        if path.name != "CLAUDE.md" and fields and "paths" in fields:
-            continue
-        total += len(text.encode("utf-8"))
-    if total > ALWAYS_LOADED_MAX_BYTES:
-        errors.append(
-            f"always-loaded text is {total} bytes, over {ALWAYS_LOADED_MAX_BYTES}; "
-            "shorten it or scope a rule with `paths`"
-        )
 
 
 def check_skills(root: Path, errors: list[str]) -> None:
@@ -226,7 +211,6 @@ def main() -> int:
     errors: list[str] = []
     check_claude_md(root, errors)
     check_rules(root, errors)
-    check_always_loaded_size(root, errors)
     check_skills(root, errors)
     check_agents(root, errors)
     for error in errors:

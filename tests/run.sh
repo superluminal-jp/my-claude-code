@@ -41,14 +41,25 @@ for expected in "skills/broken-skill/SKILL.md: name 'wrong-name' differs from di
   grep -qF "$expected" <<<"$out" || fail "the checker did not report: $expected"
 done
 
-echo "== the checker enforces the always-loaded budget"
+echo "== the checker holds CLAUDE.md and each rule to the documented size, and to no limit of its own"
 big="$WORK_DIR/big"
 cp -R "$REPO_DIR/harness" "$big"
-python3 -c 'print("x" * 20000)' >>"$big/rules/safety.md"
+python3 -c 'print("x" * 40000)' >>"$big/CLAUDE.md"
+python3 -c 'print("x" * 40000)' >>"$big/rules/safety.md"
 if out="$(python3 "$REPO_DIR/tests/check_harness.py" "$big")"; then
-  fail "the checker passed an oversized always-loaded rule"
+  fail "the checker passed a CLAUDE.md and a rule of 40,000 characters or more"
 fi
-grep -q "always-loaded text is" <<<"$out" || fail "the checker did not report the byte budget"
+for expected in "CLAUDE.md: " "rules/safety.md: "; do
+  grep -F "$expected" <<<"$out" | grep -qF "characters, not under 40000" \
+    || fail "the checker did not report the size of $expected"
+done
+# Under the documented size, a rule may be long: the limits this repository
+# once set for itself (60 lines a rule, 16,000 bytes in all) are gone.
+long="$WORK_DIR/long"
+cp -R "$REPO_DIR/harness" "$long"
+python3 -c 'print("\n".join(["- one more line"] * 100)); print("x" * 20000)' >>"$long/rules/safety.md"
+python3 "$REPO_DIR/tests/check_harness.py" "$long" >/dev/null \
+  || fail "the checker rejected a rule under the documented size"
 
 echo "== an answer names the practices that decided its reasoning, and only those"
 comm="$REPO_DIR/harness/rules/communication.md"

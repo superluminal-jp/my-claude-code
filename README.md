@@ -39,7 +39,7 @@ If you already have your own files in those four paths, back them up first; the 
 
 ### The principle: name the standard
 
-The harness names established standards instead of restating them. Claude already knows PEP 8, Conventional Commits, or the C4 model, so a rule says which standard applies and adds only what no standard covers. A more specific instruction is added when the same mistake is seen twice. Everything that loads in every session is held under a budget of 16,000 bytes, which the checks enforce.
+The harness names established standards instead of restating them. Claude already knows PEP 8, Conventional Commits, or the C4 model, so a rule says which standard applies and adds only what no standard covers. A more specific instruction is added when the same mistake is seen twice. Everything that loads in every session costs context, and the checks hold `CLAUDE.md` and each rule to the sizes the Claude Code documentation gives (read on 2026-12-20): `CLAUDE.md` under 200 lines, and each file under 40,000 characters, where `/status` starts to warn with a 200K context window.
 
 ### Rules
 
