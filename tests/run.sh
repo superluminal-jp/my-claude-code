@@ -165,6 +165,16 @@ if grep -qF "| The structure of a document |" "$std"; then
 fi
 grep -qF "Minto" "$reminder" || fail "reminder.md does not name the default structure"
 
+echo "== a delegation names the lightest model that is enough for it"
+del="$REPO_DIR/harness/rules/delegation.md"
+for phrase in "Choose the model for each delegation" "the lightest model that is enough" \
+  '`haiku`' '`sonnet`' '"Choose a model"'; do
+  grep -qF "$phrase" "$del" || fail "rules/delegation.md does not say: $phrase"
+done
+if grep -qF "a cheaper model for mechanical work" "$del"; then
+  fail "rules/delegation.md still leaves the choice of model to one vague clause"
+fi
+
 echo "== the writing-check plugin"
 python3 "$REPO_DIR/tests/test_writing_check.py" 2>&1 | grep -v "^$"
 
