@@ -89,6 +89,12 @@ for phrase in "how an answer is thought out as well as how it is written" "do no
   grep -qF "$phrase" "$REPO_DIR/harness/rules/standards.md" || fail "rules/standards.md does not say: $phrase"
 done
 
+echo "== an experiment is planned and recorded by a named standard"
+for phrase in "| Experiments, computational ones included |" \
+  "NIST/SEMATECH e-Handbook of Statistical Methods, chapter 5" "the seven steps of 5.1.3"; do
+  grep -qF "$phrase" "$REPO_DIR/harness/rules/standards.md" || fail "rules/standards.md does not say: $phrase"
+done
+
 echo "== the writing-check plugin"
 python3 "$REPO_DIR/tests/test_writing_check.py" 2>&1 | grep -v "^$"
 
