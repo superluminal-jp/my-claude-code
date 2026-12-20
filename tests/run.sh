@@ -172,7 +172,17 @@ done
 if grep -qF "| The structure of a document |" "$std"; then
   fail "rules/standards.md still has the row that the default structure replaced"
 fi
-grep -qF "Minto" "$reminder" || fail "reminder.md does not name the default structure"
+for phrase in "Minto" "the one answer first" "IMRaD" "Introduction, Methods, Results, Discussion"; do
+  grep -qF "$phrase" "$reminder" || fail "reminder.md does not say of the default structure: $phrase"
+done
+
+echo "== the reminder says when a step goes to a subagent, in the words of the rule"
+for phrase in "verbose output the main context does not need" "self-contained and can return a summary" \
+  "quick targeted change"; do
+  grep -qF "$phrase" "$std" || fail "rules/standards.md does not say: $phrase"
+  grep -qF "$phrase" "$reminder" || fail "reminder.md does not say: $phrase"
+done
+grep -qF "lightest model that is enough" "$reminder" || fail "reminder.md does not say which model a subagent gets"
 
 echo "== a delegation names the lightest model that is enough for it"
 del="$REPO_DIR/harness/rules/delegation.md"
