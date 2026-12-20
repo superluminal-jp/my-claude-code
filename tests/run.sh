@@ -110,6 +110,35 @@ if grep -F "| Research and experiments" "$REPO_DIR/harness/rules/standards.md" |
   fail "rules/standards.md limits a research standard to a chapter or section"
 fi
 
+echo "== a row stands in the section of the situations it belongs to"
+# Prints the rows of one section of rules/standards.md.
+section_rows() {
+  awk -v heading="## $1" '/^## / { inside = ($0 == heading) } inside && /^\| /' "$REPO_DIR/harness/rules/standards.md"
+}
+every_task="$(section_rows "In every task")"
+every_change="$(section_rows "In every change to software")"
+for start in "| Taking an action with high impact |" "| Reading content from outside the project |" \
+  "| Deciding whether to delegate to a subagent |" "| Writing the brief for a subagent |" \
+  "| Measuring, comparing, or trying something out to answer a question"; do
+  grep -qF "$start" <<<"$every_task" || fail "rules/standards.md, In every task, has no row starting: $start"
+done
+for start in "| Deciding what one change contains |" "| Writing beside existing code |" "| Changing behavior |" \
+  "| Changing how users build, test, use, or release something |"; do
+  grep -qF "$start" <<<"$every_change" || fail "rules/standards.md, In every change to software, has no row starting: $start"
+  if grep -qF "$start" <<<"$every_task"; then
+    fail "rules/standards.md, In every task, still has a row only a change to software needs: $start"
+  fi
+done
+# An everyday measurement follows the handbook as a whole, like research does.
+measuring="$(grep -F "| Measuring, comparing" <<<"$every_task")"
+for phrase in "NIST/SEMATECH e-Handbook of Statistical Methods (Engineering Statistics Handbook), as a whole" \
+  "unplanned changes" "raw data"; do
+  grep -qF "$phrase" <<<"$measuring" || fail "the measuring row of rules/standards.md does not say: $phrase"
+done
+if grep -qE "[Cc]hapter [0-9]|[0-9]\.[0-9]" <<<"$measuring"; then
+  fail "the measuring row of rules/standards.md limits the handbook to a chapter or section"
+fi
+
 echo "== a dashboard follows the Digital Agency's guidebook, in its current edition"
 row="$(grep -F "| Dashboards |" "$REPO_DIR/harness/rules/standards.md" || true)"
 [ -n "$row" ] || fail "rules/standards.md has no row for dashboards"
@@ -120,7 +149,7 @@ done
 
 echo "== an instruction that a standard states is a row that says when it applies and what the standard says"
 std="$REPO_DIR/harness/rules/standards.md"
-for heading in "## In every task" "## In every answer and document" "## By subject"; do
+for heading in "## In every task" "## In every change to software" "## In every answer and document" "## By subject"; do
   grep -qxF "$heading" "$std" || fail "rules/standards.md has no section: $heading"
 done
 # Each row opens with the situation, then names the standard and its part.
