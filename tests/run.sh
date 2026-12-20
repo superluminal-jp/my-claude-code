@@ -85,7 +85,7 @@ fi
 echo "== standards decide how an answer is thought out, not only how it is written"
 for phrase in "how an answer is thought out as well as how it is written" "do not force one onto a question none fits" \
   "beyond those listed here, look up the international standards, best practices, and frameworks for the subject at hand" \
-  "Kepner-Tregoe problem analysis" "Kepner-Tregoe decision analysis" "Analysis of Competing Hypotheses"; do
+  "Problem Analysis, Decision Analysis" "Analysis of Competing Hypotheses"; do
   grep -qF "$phrase" "$REPO_DIR/harness/rules/standards.md" || fail "rules/standards.md does not say: $phrase"
 done
 
@@ -98,17 +98,33 @@ for phrase in "Propose them as well, without being asked" \
 done
 grep -qF "goes beyond the request is proposed" "$reminder" || fail "reminder.md does not mention the proposal"
 
-echo "== research and experiments follow named standards, each as a whole"
-for phrase in "| Research and experiments, computational ones included |" \
+echo "== each standard is adopted as a whole and described in its own words"
+std="$REPO_DIR/harness/rules/standards.md"
+for phrase in "Adopt each standard as a whole" "it does not limit the standard to what the row mentions" \
+  "Words in quotation marks are the standard's own" "Where two standards disagree, the project's own rule decides"; do
+  grep -qF "$phrase" "$std" || fail "rules/standards.md does not say: $phrase"
+done
+# Prints the rows of the tables that name whole standards: every section but
+# the one whose rows say when they apply.
+whole_rows() {
+  awk '/^## / { inside = ($0 != "## Where the moment matters") } inside && /^\| / && !/^\| For \|/' "$std"
+}
+[ "$(whole_rows | wc -l)" -ge 40 ] || fail "rules/standards.md has lost most of its tables"
+if whole_rows | grep -E 'LLM0[0-9]|mitigation [0-9]|OPS[0-9]|REL[0-9]|OE:[0-9]|V[0-9]+[ ;|]|D\.[0-9]|[Cc]hapter [0-9]|[Ss]ection [0-9]'; then
+  fail "a row of rules/standards.md limits its standard to a chapter, section, or item"
+fi
+# Most rows quote their standard; a paid or unreadable one is described without quotation marks.
+quoted="$(whole_rows | grep -c '"')"
+[ "$quoted" -ge 40 ] || fail "only $quoted rows of rules/standards.md quote their standard"
+
+echo "== measuring and research follow named standards"
+for phrase in "| Measuring, comparing, or trying something out; research and experiments, computational ones included |" \
   "NIST/SEMATECH e-Handbook of Statistical Methods (Engineering Statistics Handbook)" \
+  "Avoid unplanned changes" "Preserve all the raw data" "a written plan is agreed before the first run" \
   "NIH Guidelines and Policies for the Conduct of Research in the Intramural Research Program" \
   "NIH Checklist of Scientific Record Keeping Best Practices"; do
-  grep -qF "$phrase" "$REPO_DIR/harness/rules/standards.md" || fail "rules/standards.md does not say: $phrase"
+  grep -qF "$phrase" "$std" || fail "rules/standards.md does not say: $phrase"
 done
-# The row names each document as a whole, not one chapter or section of it.
-if grep -F "| Research and experiments" "$REPO_DIR/harness/rules/standards.md" | grep -qE "chapter [0-9]|[0-9]\.[0-9]"; then
-  fail "rules/standards.md limits a research standard to a chapter or section"
-fi
 
 echo "== a dashboard follows the Digital Agency's guidebook, in its current edition"
 row="$(grep -F "| Dashboards |" "$REPO_DIR/harness/rules/standards.md" || true)"
@@ -118,28 +134,13 @@ for phrase in "ダッシュボードデザインの実践ガイドブック" "cu
   grep -qF "$phrase" <<<"$row" || fail "the dashboards row of rules/standards.md does not say: $phrase"
 done
 
-echo "== an instruction that a standard states is a row that says when it applies and what the standard says"
-std="$REPO_DIR/harness/rules/standards.md"
-for heading in "## In every task" "## In every answer and document" "## By subject"; do
-  grep -qxF "$heading" "$std" || fail "rules/standards.md has no section: $heading"
-done
-# Each row opens with the situation, then names the standard and its part.
-for row_start in '| Deciding what one change contains | Google Engineering Practices, "Small CLs":' \
-  '| Writing beside existing code | Google Engineering Practices, "What to look for in a code review", Consistency:' \
-  '| Changing behavior | Kent Beck'"'"'s test-driven development (Canon TDD)' \
-  '| Changing how users build, test, use, or release something | Google Engineering Practices, "What to look for in a code review", Documentation:' \
-  '| Taking an action with high impact | OWASP Top 10 for LLM Applications 2025, LLM06 "Excessive Agency", mitigation 6' \
+echo "== a row says when it applies where missing the moment does harm, or where no standard says when to choose it"
+grep -qxF "## Where the moment matters" "$std" || fail "rules/standards.md has no section: ## Where the moment matters"
+for row_start in '| Taking an action with high impact | OWASP Top 10 for LLM Applications 2025, LLM06 "Excessive Agency", mitigation 6' \
   '| Reading content from outside the project | OWASP Top 10 for LLM Applications 2025, LLM01 "Prompt Injection", mitigation 6:' \
   '| Deciding whether to delegate to a subagent | Claude Code'"'"'s subagent documentation, "Choose between subagents and main conversation":' \
   '| Writing the brief for a subagent | The model provider'"'"'s official prompting guidance' \
-  '| Structuring an answer longer than a short reply, or a document, one kept in a repository included | The Minto Pyramid Principle, IMRaD, or the two combined, by default' \
-  '| Building a Minto pyramid | The Minto Pyramid Principle:' \
-  '| Building an IMRaD report | IMRaD, as the ICMJE Recommendations describe it' \
-  '| Using an abbreviation or an unfamiliar term | Google developer documentation style guide, "Abbreviations"' \
-  '| Using "this", "that", or "it" | Google developer documentation style guide, "Pronouns":' \
-  '| Choosing a list or a table | Google developer documentation style guide, "Lists" and "Tables":' \
-  '| Choosing words | Google developer documentation style guide, "Write for a global audience":' \
-  '| Stating facts and judgments | ICD 203 (Analytic Standards), D.6.e.(3):'; do
+  '| Structuring an answer longer than a short reply, or a document, one kept in a repository included | The Minto Pyramid Principle, IMRaD, or the two combined, by default'; do
   grep -qF "$row_start" "$std" || fail "rules/standards.md has no row starting: $row_start"
 done
 # What the row replaced is gone from the file it was in, so that it is said once.
@@ -164,9 +165,8 @@ for phrase in "Delegate for one of three reasons" "Write the brief for a reader"
   gone rules/delegation.md "$phrase"
 done
 
-echo "== Minto, IMRaD, or both are the default structure, and the rows say what each structure is"
-for phrase in "has a form of its own" "situation, complication, question, answer" "by deduction" "by induction" \
-  "time, structure, or degree" "Introduction" "Methods" "Results" "Discussion"; do
+echo "== Minto, IMRaD, or both are the default structure"
+for phrase in "has a form of its own" "organized as a pyramid under a single point" "Introduction, Methods, Results, and Discussion"; do
   grep -qF "$phrase" "$std" || fail "rules/standards.md does not say: $phrase"
 done
 if grep -qF "| The structure of a document |" "$std"; then
