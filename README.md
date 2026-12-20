@@ -36,6 +36,7 @@ If you already have your own files in those four paths, back them up first; the 
 | Subagents | In their own context, on delegation | Work whose long output or independence should stay out of the main conversation |
 | Skills | When the task matches the skill's description, or when invoked as `/name` | A procedure, with its files, that no named standard covers |
 | Plugin | In every session once installed with `claude plugin install`; not copied by `install.sh` | Hooks that remind Claude of the rules for delegation and writing with each prompt, and again after the conversation is compacted |
+| `statusline.sh` | Only where you copy and register it yourself; not copied by `install.sh` | A reference script for the status line, the rows below Claude Code's input box |
 
 ### The principle: name the standard
 
@@ -94,6 +95,35 @@ The plugin needs Python 3. Claude Code reads it in place from this checkout: an 
 - **A failure does not disturb the prompt.** When `reminder.md` cannot be read, the script prints nothing, and it always exits 0.
 - **Guidance, not a check.** The reminder is text Claude reads, not a guarantee; nothing checks the answer after it is written.
 
+## The status line (reference)
+
+`harness/statusline.sh` is a reference script for the status line. `install.sh` neither copies it nor registers it, so a status line already set up on a machine stays as it is. It shows the session title, the directory, the branch, the worktree, the model, the effort level, and the usage of the context window and of the plan's limits:
+
+```text
+Set up the status line
+~/work/my-project | branch: main | worktree: -
+Opus 5.5 | effort: high | context: 8% | 5h: 63% | 7d: 81%
+```
+
+A value that is missing shows as `-`. The title is left out until the session has one, and `5h` and `7d` are left out when Claude Code reports no plan limits, as before the first response.
+
+To use it, first check that `statusLine` is not already set in `~/.claude/settings.json`. Then copy the script; `-n` keeps an existing file:
+
+```sh
+cp -n harness/statusline.sh ~/.claude/statusline.sh
+```
+
+Then add this to `~/.claude/settings.json`:
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "/bin/bash ~/.claude/statusline.sh"
+}
+```
+
+The script needs `jq`. The copy does not follow later changes to `harness/statusline.sh`. The input and the settings are described in [Claude Code's status line documentation](https://code.claude.com/docs/en/statusline).
+
 ## What is deliberately not here
 
 - **`settings.json`.** Manage it yourself with `/config` or by editing `~/.claude/settings.json`.
@@ -129,7 +159,7 @@ The plugin needs Python 3. Claude Code reads it in place from this checkout: an 
 bash tests/run.sh
 ```
 
-This checks every file in `harness/` against the format Claude Code reads (front matter fields, required fields, the size of what loads in every session), runs the tests of the `writing-check` plugin, checks the `create-presentation` skill against `presentation/`, and runs `install.sh` against a temporary directory. CI runs the same command on Ubuntu and on macOS.
+This checks every file in `harness/` against the format Claude Code reads (front matter fields, required fields, the size of what loads in every session), runs the tests of the `writing-check` plugin, checks the `create-presentation` skill against `presentation/`, runs `statusline.sh` on sample input where `jq` is available, and runs `install.sh` against a temporary directory. CI runs the same command on Ubuntu and on macOS.
 
 `claude plugin validate . --strict` and `claude plugin validate harness/plugins/writing-check --strict` check the plugin's manifests. They need Claude Code and are not part of `tests/run.sh` or CI. Neither is `scripts/check.cjs` of the `create-presentation` skill, which needs a browser.
 
