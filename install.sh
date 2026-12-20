@@ -13,6 +13,9 @@
 # record of installed plugins. Claude Code reads the plugin in place once it
 # is installed with `claude plugin install`; see README.md.
 #
+# harness/statusline.sh is not copied either: it is a reference, and a machine
+# may have a status line of its own; see README.md.
+#
 # Usage: bash install.sh
 # Set CLAUDE_CONFIG_DIR to install somewhere other than ~/.claude.
 

@@ -36,6 +36,7 @@ bash install.sh
 | サブエージェント | 委任されたとき、独自のコンテキストで | 出力が長い作業や、独立性が必要な作業をメインの会話から切り離す |
 | スキル | 作業がスキルの説明に合ったとき、または `/名前` で呼び出したとき | 名前のある標準が扱っていない手順を、必要なファイルと一緒に持つ |
 | プラグイン | `claude plugin install` でインストールした後、毎セッション。`install.sh` はコピーしない | プロンプトのたびと、コンパクションの後に、委譲と文章のルールを Claude に再提示するフック |
+| `statusline.sh` | 自分でコピーして登録した端末のみ。`install.sh` はコピーしない | ステータスライン（Claude Code の入力欄の下に出る表示行）の参考用スクリプト |
 
 ### 方針: 標準は名前を挙げる
 
@@ -94,6 +95,35 @@ claude plugin install writing-check@local-harness --scope user
 - **失敗してもプロンプトを妨げません。** `reminder.md` を読めないとき、スクリプトは何も出力しません。終了コードは常に 0 です。
 - **指針であって検査ではありません。** 再提示は Claude が読む文章であり、保証ではありません。書き終えた回答を検査する仕組みはありません。
 
+## ステータスライン（参考）
+
+`harness/statusline.sh` は、ステータスラインの参考用スクリプトです。`install.sh` はコピーも登録もしないので、端末にすでに設定してあるステータスラインは変わりません。セッションのタイトル、ディレクトリ、ブランチ、ワークツリー、モデル、エフォートレベル、コンテキストウィンドウとプランの利用枠の使用率を表示します。
+
+```text
+ステータスラインの設定
+~/work/my-project | branch: main | worktree: -
+Opus 5.5 | effort: high | context: 8% | 5h: 63% | 7d: 81%
+```
+
+値がない項目は `-` と表示します。タイトルは、セッションに付くまで省きます。`5h` と `7d` は、最初の応答の前など、Claude Code がプランの利用枠を渡さないときに省きます。
+
+使うときは、まず `~/.claude/settings.json` に `statusLine` がまだないことを確かめます。次に、スクリプトをコピーします。`-n` を付けると、既存のファイルは上書きされません。
+
+```sh
+cp -n harness/statusline.sh ~/.claude/statusline.sh
+```
+
+続いて、`~/.claude/settings.json` に次の設定を加えます。
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "/bin/bash ~/.claude/statusline.sh"
+}
+```
+
+実行には `jq` が必要です。コピーしたスクリプトには、その後の `harness/statusline.sh` の変更は反映されません。入力と設定の仕様は、[Claude Code のステータスラインのドキュメント](https://code.claude.com/docs/en/statusline)にあります。
+
 ## 意図的に含めていないもの
 
 - **`settings.json`。** `/config` を使うか、`~/.claude/settings.json` を直接編集して管理してください。
@@ -129,7 +159,7 @@ claude plugin install writing-check@local-harness --scope user
 bash tests/run.sh
 ```
 
-`harness/` のすべてのファイルを Claude Code が読む形式（front matter のフィールド、必須のフィールド、毎セッション読み込まれる分量）に照らして検査し、`writing-check` プラグインのテストを実行し、`create-presentation` スキルを `presentation/` に照らして検査し、一時ディレクトリに対して `install.sh` を実行します。CI も同じコマンドを Ubuntu と macOS で実行します。
+`harness/` のすべてのファイルを Claude Code が読む形式（front matter のフィールド、必須のフィールド、毎セッション読み込まれる分量）に照らして検査し、`writing-check` プラグインのテストを実行し、`create-presentation` スキルを `presentation/` に照らして検査し、`jq` があれば `statusline.sh` をサンプル入力で実行し、一時ディレクトリに対して `install.sh` を実行します。CI も同じコマンドを Ubuntu と macOS で実行します。
 
 `claude plugin validate . --strict` と `claude plugin validate harness/plugins/writing-check --strict` は、プラグインのマニフェストを検査します。この 2 つは Claude Code が必要で、`tests/run.sh` と CI には含めていません。`create-presentation` スキルの `scripts/check.cjs` もブラウザが必要なので、含めていません。
 

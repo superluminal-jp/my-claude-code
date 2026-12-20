@@ -251,12 +251,33 @@ done
 grep -q 'design-system-example-components-html' "$project"/*.html "$REPO_DIR"/presentation/*.html \
   && fail "an HTML file still links the DADS clone"
 
+echo "== the reference status line"
+statusline="$REPO_DIR/harness/statusline.sh"
+# Prints the status line for the JSON in $1, without the color codes.
+status() {
+  printf '%s' "$1" | bash "$statusline" | sed $'s/\033\\[[0-9]*m//g'
+}
+if command -v jq >/dev/null 2>&1; then
+  mkdir "$WORK_DIR/plain"
+  out="$(status '{"session_name":"A title","model":{"display_name":"Opus"},"workspace":{"current_dir":"'"$WORK_DIR/plain"'","git_worktree":"wt"},"effort":{"level":"high"},"context_window":{"used_percentage":8},"rate_limits":{"five_hour":{"used_percentage":63.5}}}')"
+  for expected in "A title" "worktree: wt" "Opus | effort: high | context: 8% | 5h: 63% | 7d: -"; do
+    grep -qF "$expected" <<<"$out" || fail "statusline.sh did not print: $expected"
+  done
+  # No title, no plan limits, and an ARN for a model: two rows, the ARN cut.
+  out="$(status '{"model":{"display_name":"arn:aws:bedrock:ap-northeast-1:123456789012:application-inference-profile/abcd"},"workspace":{"current_dir":"'"$WORK_DIR/plain"'"},"context_window":{"used_percentage":null}}')"
+  [ "$(wc -l <<<"$out")" -eq 2 ] || fail "statusline.sh printed a row for a missing title"
+  grep -qxF "abcd | effort: - | context: -" <<<"$out" || fail "statusline.sh did not handle missing values"
+else
+  echo "jq not found; skipped"
+fi
+
 echo "== install.sh"
 target="$WORK_DIR/claude"
 mkdir -p "$target/skills/stale-skill" "$target/commands" "$target/rules" "$target/agents"
 echo stale >"$target/skills/stale-skill/SKILL.md"
 echo keep >"$target/commands/own-command.md"
 echo keep >"$target/settings.json"
+echo keep >"$target/statusline.sh"
 echo stale >"$target/rules/stale.md"
 echo stale >"$target/agents/stale.md"
 # The Claude desktop app keeps the skills it syncs from claude.ai in
@@ -306,6 +327,8 @@ synced_ok || fail "the app's skills/synced/ did not survive the install"
 [ -r "$target/skills/create-presentation/scripts/check.cjs" ] || fail "the skill's script was not installed"
 [ "$(cat "$target/commands/own-command.md")" = keep ] || fail "commands/ was touched"
 [ "$(cat "$target/settings.json")" = keep ] || fail "settings.json was touched"
+# harness/statusline.sh is a reference; a machine keeps its own.
+[ "$(cat "$target/statusline.sh")" = keep ] || fail "statusline.sh was touched"
 # ~/.claude/plugins/ is where Claude Code keeps its own record of installed
 # plugins, so the plugin under harness/plugins/ is not copied there.
 [ ! -e "$target/plugins" ] || fail "plugins/ was created in the target"
