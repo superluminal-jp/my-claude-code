@@ -89,6 +89,15 @@ for phrase in "how an answer is thought out as well as how it is written" "do no
   grep -qF "$phrase" "$REPO_DIR/harness/rules/standards.md" || fail "rules/standards.md does not say: $phrase"
 done
 
+echo "== a standard or research finding that goes beyond the request is proposed, and the person decides"
+for phrase in "Propose them as well, without being asked" \
+  "a standard, best practice, framework, or widely accepted research finding" \
+  "applying it would go beyond the request" "leave the decision to the person" \
+  "Attribute to a standard or a study only what it says"; do
+  grep -qF "$phrase" "$REPO_DIR/harness/rules/standards.md" || fail "rules/standards.md does not say: $phrase"
+done
+grep -qF "goes beyond the request is proposed" "$reminder" || fail "reminder.md does not mention the proposal"
+
 echo "== research and experiments follow named standards, each as a whole"
 for phrase in "| Research and experiments, computational ones included |" \
   "NIST/SEMATECH e-Handbook of Statistical Methods (Engineering Statistics Handbook)" \
