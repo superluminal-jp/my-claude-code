@@ -1,7 +1,7 @@
 {
   "name": "writing-check",
   "description": "Reminds Claude of the rules for delegation and writing with each prompt, and again after the conversation is compacted.",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "author": {
     "name": "superluminal-jp"
   }

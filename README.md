@@ -60,7 +60,7 @@ Searching, running checks, and general delegated work use Claude Code's built-in
 
 ## The `writing-check` plugin
 
-`harness/plugins/writing-check/` is a Claude Code plugin that reminds Claude of the rules when a prompt is submitted and after the conversation is compacted (Claude Code's summary of a conversation that has grown too long). The rules are loaded at the start of the conversation, so the longer it grows, the further they are from the step at hand; the reminder puts them next to it. It lists when a step of the work goes to a subagent, and what can be judged from the text of the answer alone:
+`harness/plugins/writing-check/` is a Claude Code plugin that reminds Claude of the rules when a prompt is submitted and after the conversation is compacted (Claude Code's summary of a conversation that has grown too long). The rules are loaded at the start of the conversation, so the longer it grows, the further they are from the step at hand; the reminder puts them next to it. The report of a background command or a subagent, which Claude Code also submits as a prompt, brings no reminder. The reminder lists when a step of the work goes to a subagent, and what can be judged from the text of the answer alone:
 
 | Rule or source | What the reminder lists |
 |---|---|
