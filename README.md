@@ -60,16 +60,17 @@ Searching, running checks, and general delegated work use Claude Code's built-in
 
 ## The `writing-check` plugin
 
-`harness/plugins/writing-check/` is a Claude Code plugin that reminds Claude of the writing rules when a prompt is submitted. Claude Code adds `reminder.md` to the context of the turn, so that Claude checks its draft against the installed rules before the answer is shown. The reminder lists what can be judged from the text alone:
+`harness/plugins/writing-check/` is a Claude Code plugin that reminds Claude of the rules when a prompt is submitted and after the conversation is compacted (Claude Code's summary of a conversation that has grown too long). The rules are loaded at the start of the conversation, so the longer it grows, the further they are from the step at hand; the reminder puts them next to it. It lists when a step of the work goes to a subagent, and what can be judged from the text of the answer alone:
 
 | Rule or source | What the reminder lists |
 |---|---|
+| `rules/standards.md` and `rules/delegation.md` | When a step of the work goes to a subagent and when it stays in the main conversation; the lightest model that is enough |
 | `rules/communication.md` | The Method line |
-| `rules/standards.md` | Structure by Minto, IMRaD, or both, abbreviations and new terms defined at first use, no vague pronoun, a numbered list and a table each used for what it fits, no idiom or slang, facts apart from judgments; the standard for the text's language and kind; a standard given as a reason is named with its section or criterion number; a standard, best practice, framework, or widely accepted research finding that bears on the work but goes beyond the request is proposed |
+| `rules/standards.md` | Structure by Minto, IMRaD, or both, with what each is for and how it is built; abbreviations and new terms defined at first use, no vague pronoun, a numbered list and a table each used for what it fits, no idiom or slang, facts apart from judgments; the standard for the text's language and kind; a standard given as a reason is named with its section or criterion number; a standard, best practice, framework, or widely accepted research finding that bears on the work but goes beyond the request is proposed |
 | `rules/safety.md` | No secret value or personal data in the text; a request for approval names the target, the effect, and how to undo it |
 | `reminder.md` itself | Language that reads as written by a careful native writer, with no translated-sounding phrasing; wording that fits the field of the work, judged from the conversation |
 
-What the rules say about how Claude works (approval before an action, delegation, verification) is not in the reminder.
+The rest of what the rules say about how Claude works (approval before an action, verification) is not in the reminder.
 
 ### Install the plugin
 
@@ -87,8 +88,9 @@ The plugin needs Python 3. Claude Code reads it in place from this checkout: an 
 | Hook | Type | What it does |
 |---|---|---|
 | `UserPromptSubmit` | command | `scripts/remind.py` prints `reminder.md` as the `additionalContext` of the hook output, which Claude Code adds to the context of the turn; no model is called |
+| `SessionStart`, only after a compaction (matcher `compact`) | command | The same script adds the same text to the compacted context. Claude Code reloads the rules themselves after a compaction, but what hooks added earlier is summarized away, and a compaction in the middle of a turn has no prompt after it |
 
-- **The reminder is short and states no criteria of its own.** `reminder.md` is read with every prompt, so it lists each requirement in a few words. This repository sets no size limit of its own: a test holds the file only to the 10,000 characters at which Claude Code caps the context a hook adds, because past that cap Claude Code puts a file path and a preview in place of the text. It names the rule files and the requirements that show in the text; change a criterion in the rule, and change `reminder.md` only when the list of what it names changes. A test fails when it names a rule file that `harness/rules/` does not have.
+- **The reminder is short and states no criteria of its own.** `reminder.md` is read with every prompt, so it lists each requirement in a few words. This repository sets no size limit of its own: a test holds the file only to the 10,000 characters at which Claude Code caps the context a hook adds, because past that cap Claude Code puts a file path and a preview in place of the text. It names the rule files and the requirements in the table above; change a criterion in the rule, and change `reminder.md` only when the list of what it names changes. A test fails when it names a rule file that `harness/rules/` does not have.
 - **A failure does not disturb the prompt.** When `reminder.md` cannot be read, the script prints nothing, and it always exits 0.
 - **Guidance, not a check.** The reminder is text Claude reads, not a guarantee; nothing checks the answer after it is written.
 
@@ -141,6 +143,7 @@ The layout follows the Claude Code documentation as read on 2026-11-21:
 - [Subagents](https://code.claude.com/docs/en/sub-agents) - a custom subagent for context isolation or a restricted, specialized role.
 - [Best practices](https://code.claude.com/docs/en/best-practices) and [Extending Claude Code](https://code.claude.com/docs/en/features-overview) - which mechanism to use for what; guardrails belong in hooks.
 - [Hooks](https://code.claude.com/docs/en/hooks) and [Plugins](https://code.claude.com/docs/en/plugins), read on 2026-11-24 - a plugin read in place from a local marketplace; the 10,000-character cap on the context a hook adds (Hooks, "JSON output", read on 2026-12-20).
+- [Context window](https://code.claude.com/docs/en/context-window), "What survives compaction", read on 2026-12-20 - rules without `paths` are reloaded after a compaction; a rule with `paths` is not until a matching file is opened, and what hooks added earlier is summarized.
 - [Skills](https://code.claude.com/docs/en/skills), read on 2026-11-25 - `${CLAUDE_SKILL_DIR}` in a skill's text is replaced by the skill's directory. The [Plugins reference](https://code.claude.com/docs/en/plugins/plugins-reference), read the same day, says a plugin cannot carry `CLAUDE.md` or rules, so a plugin is used here only for hooks.
 - [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) - add only what Claude does not already know.
 - [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) - say what to do, explain why, and avoid emphatic wording.

@@ -47,10 +47,23 @@ class Hooks(unittest.TestCase):
     def setUp(self) -> None:
         self.hooks = load(PLUGIN / "hooks" / "hooks.json")
 
-    def test_only_a_submitted_prompt_is_hooked(self) -> None:
+    def test_a_prompt_and_a_compaction_are_hooked_and_nothing_else(self) -> None:
         # The answer is not reviewed when the turn ends, so no Stop hook and
         # no list of written documents for one to read.
-        self.assertEqual(set(self.hooks["hooks"]), {"UserPromptSubmit"})
+        self.assertEqual(set(self.hooks["hooks"]), {"UserPromptSubmit", "SessionStart"})
+
+    def test_a_compaction_brings_the_reminder_back(self) -> None:
+        # Compaction summarizes away what hooks added earlier, and it can come
+        # in the middle of a turn, with no prompt after it. The other sources
+        # of SessionStart are followed by a prompt, which brings the reminder.
+        groups = self.hooks["hooks"].get("SessionStart", [])
+        self.assertEqual([g.get("matcher") for g in groups], ["compact"])
+        (handler,) = handlers(self.hooks, "SessionStart")
+        self.assertEqual(handler["type"], "command")
+        self.assertEqual(
+            handler["command"],
+            'python3 "${CLAUDE_PLUGIN_ROOT}/scripts/remind.py" SessionStart',
+        )
 
     def test_a_prompt_brings_the_reminder_without_a_model_call(self) -> None:
         (handler,) = handlers(self.hooks, "UserPromptSubmit")
@@ -61,11 +74,13 @@ class Hooks(unittest.TestCase):
 
 
 class Reminder(unittest.TestCase):
-    """The text put before Claude when a prompt is submitted."""
+    """The text put before Claude with a prompt and after a compaction."""
 
-    def remind(self, stdin: str, script: Path = SCRIPT) -> subprocess.CompletedProcess:
+    def remind(
+        self, stdin: str, *args: str, script: Path = SCRIPT
+    ) -> subprocess.CompletedProcess:
         return subprocess.run(
-            [sys.executable, str(script)],
+            [sys.executable, str(script), *args],
             input=stdin, capture_output=True, text=True, check=False,
         )
 
@@ -84,6 +99,15 @@ class Reminder(unittest.TestCase):
                     }
                 },
             )
+
+    def test_the_output_names_the_event_that_called_the_script(self) -> None:
+        result = self.remind("{}", "SessionStart")
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+        output = json.loads(result.stdout)["hookSpecificOutput"]
+        self.assertEqual(output["hookEventName"], "SessionStart")
+        self.assertEqual(
+            output["additionalContext"], REMINDER.read_text(encoding="utf-8").strip()
+        )
 
     def test_a_missing_reminder_does_not_disturb_the_prompt(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -104,7 +128,9 @@ class Reminder(unittest.TestCase):
         # and each is one this repository installs.
         self.assertIn("field of the work from the conversation", text)
         named = set(re.findall(r"rules/([a-z-]+\.md)", text))
-        self.assertEqual(named, {"communication.md", "standards.md", "safety.md"})
+        self.assertEqual(
+            named, {"communication.md", "delegation.md", "standards.md", "safety.md"}
+        )
         for name in named:
             self.assertTrue((REPO / "harness" / "rules" / name).is_file(), name)
 

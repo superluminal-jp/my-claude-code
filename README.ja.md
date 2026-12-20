@@ -60,16 +60,17 @@ bash install.sh
 
 ## `writing-check` プラグイン
 
-`harness/plugins/writing-check/` は、プロンプトの送信時に文章のルールを Claude に再提示する Claude Code のプラグインです。Claude Code が `reminder.md` をそのターンのコンテキストに加え、Claude は回答が表示される前に、下書きをインストール済みのルールに照らして確認します。再提示するのは、文章だけから判定できることです。
+`harness/plugins/writing-check/` は、プロンプトの送信時と、コンパクション（長くなった会話を Claude Code が要約すること）の後に、ルールを Claude に再提示する Claude Code のプラグインです。ルールは会話の冒頭で読み込まれるので、会話が長くなるほど、いまの作業から離れていきます。再提示は、ルールの要点をいまの作業のすぐ近くに置きます。挙げるのは、作業をサブエージェントに任せる場面と、回答の文章だけから判定できることです。
 
 | ルールまたは出典 | 再提示すること |
 |---|---|
+| `rules/standards.md` と `rules/delegation.md` | 作業をサブエージェントに任せる場面と、本体の会話で行う場面。タスクに十分な、いちばん軽いモデルを選ぶこと |
 | `rules/communication.md` | 末尾の方法の行 |
-| `rules/standards.md` | Minto のピラミッド、IMRaD、またはその組み合わせによる構成、略語と新しい用語の初出での定義、指す先があいまいな代名詞を使わないこと、番号付きリストと表の使い分け、慣用句や俗語を使わないこと、事実と判断の区別。文章の言語と種類に対応する標準。根拠として挙げた標準に、節や基準の番号が付いていること。作業に関係するが依頼の範囲を超える標準、ベストプラクティス、フレームワーク、広く受け入れられている研究を提案していること |
+| `rules/standards.md` | Minto のピラミッド、IMRaD、またはその組み合わせによる構成と、それぞれの用途と組み立て方。略語と新しい用語の初出での定義、指す先があいまいな代名詞を使わないこと、番号付きリストと表の使い分け、慣用句や俗語を使わないこと、事実と判断の区別。文章の言語と種類に対応する標準。根拠として挙げた標準に、節や基準の番号が付いていること。作業に関係するが依頼の範囲を超える標準、ベストプラクティス、フレームワーク、広く受け入れられている研究を提案していること |
 | `rules/safety.md` | 秘密情報の値や個人情報が文章に含まれていないこと。承認を求めるときに、対象、効果、元に戻す方法を示していること |
 | `reminder.md` 自身 | その言語を母語とする書き手が丁寧に書いたように読め、翻訳調がないこと。会話から判断した作業の分野に合った言葉づかい |
 
-ルールのうち、Claude の作業の進め方に関する部分（操作の前の承認、委任、検証）は再提示しません。
+ルールのうち、Claude の作業の進め方に関するほかの部分（操作の前の承認、検証）は再提示しません。
 
 ### プラグインのインストール
 
@@ -87,8 +88,9 @@ claude plugin install writing-check@local-harness --scope user
 | フック | 型 | 動作 |
 |---|---|---|
 | `UserPromptSubmit` | command | `scripts/remind.py` が `reminder.md` をフックの出力の `additionalContext` として出力し、Claude Code がそれをそのターンのコンテキストに加える。モデルは呼ばない |
+| `SessionStart`（コンパクションの後だけ。matcher は `compact`） | command | 同じスクリプトが、同じ文章を要約後のコンテキストに加える。ルール自体はコンパクションの後に Claude Code が読み直すが、フックが以前に加えた文章は要約されてしまい、ターンの途中のコンパクションの後にはプロンプトの送信がないため |
 
-- **再提示は短く、独自の基準を持ちません。** `reminder.md` はプロンプトのたびに読まれるので、各要求を短い語句で挙げます。このリポジトリ独自の文字数の上限はありません。テストが確認するのは、フックが加えるコンテキストに Claude Code が設けている上限の 10,000 文字だけです。この上限を超えると、Claude Code は本文の代わりにファイルのパスとプレビューを渡します。内容は、ルールのファイル名と、文章に表れる要求の一覧です。基準を変えるときはルールを変え、`reminder.md` は挙げる項目の一覧が変わるときだけ変えます。`harness/rules/` にないルールのファイルを挙げると、テストが失敗します。
+- **再提示は短く、独自の基準を持ちません。** `reminder.md` はプロンプトのたびに読まれるので、各要求を短い語句で挙げます。このリポジトリ独自の文字数の上限はありません。テストが確認するのは、フックが加えるコンテキストに Claude Code が設けている上限の 10,000 文字だけです。この上限を超えると、Claude Code は本文の代わりにファイルのパスとプレビューを渡します。内容は、ルールのファイル名と、上の表にある要求の一覧です。基準を変えるときはルールを変え、`reminder.md` は挙げる項目の一覧が変わるときだけ変えます。`harness/rules/` にないルールのファイルを挙げると、テストが失敗します。
 - **失敗してもプロンプトを妨げません。** `reminder.md` を読めないとき、スクリプトは何も出力しません。終了コードは常に 0 です。
 - **指針であって検査ではありません。** 再提示は Claude が読む文章であり、保証ではありません。書き終えた回答を検査する仕組みはありません。
 
@@ -141,6 +143,7 @@ bash tests/run.sh
 - [Subagents](https://code.claude.com/docs/en/sub-agents) - 独自のサブエージェントは、コンテキストの分離か、ツールを制限した専門の役割のために作る。
 - [Best practices](https://code.claude.com/docs/en/best-practices) と [Extending Claude Code](https://code.claude.com/docs/en/features-overview) - どの仕組みを何に使うか。ガードレールはフックに置く。
 - [Hooks](https://code.claude.com/docs/en/hooks) と [Plugins](https://code.claude.com/docs/en/plugins)（2026-11-24 に読んだもの） - ローカルのマーケットプレイスからその場で読まれるプラグイン。フックが加えるコンテキストの上限 10,000 文字（Hooks の「JSON output」、2026-12-20 に読んだもの）。
+- [Context window](https://code.claude.com/docs/en/context-window) の「What survives compaction」（2026-12-20 に読んだもの） - `paths` のないルールは、コンパクションの後に読み直される。`paths` のあるルールは、一致するファイルを開くまで読み直されない。フックが以前に加えた文章は要約される。
 - [Skills](https://code.claude.com/docs/en/skills)（2026-11-25 に読んだもの） - スキルの本文の `${CLAUDE_SKILL_DIR}` は、そのスキルのディレクトリに置き換えられる。同じ日に読んだ [Plugins reference](https://code.claude.com/docs/en/plugins/plugins-reference) によると、プラグインは `CLAUDE.md` もルールも持てない。そのため、ここではプラグインをフックにだけ使う。
 - [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) - Claude がまだ知らないことだけを足す。
 - [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) - すべきことを書き、理由を説明し、強調表現を避ける。
