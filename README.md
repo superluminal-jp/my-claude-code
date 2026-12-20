@@ -88,7 +88,7 @@ The plugin needs Python 3. Claude Code reads it in place from this checkout: an 
 |---|---|---|
 | `UserPromptSubmit` | command | `scripts/remind.py` prints `reminder.md` as the `additionalContext` of the hook output, which Claude Code adds to the context of the turn; no model is called |
 
-- **The reminder is short and states no criteria of its own.** `reminder.md` is read with every prompt, so a test holds it to 1,200 characters. It names the rule files and the requirements that show in the text; change a criterion in the rule, and change `reminder.md` only when the list of what it names changes. A test fails when it names a rule file that `harness/rules/` does not have.
+- **The reminder is short and states no criteria of its own.** `reminder.md` is read with every prompt, so it lists each requirement in a few words. This repository sets no size limit of its own: a test holds the file only to the 10,000 characters at which Claude Code caps the context a hook adds, because past that cap Claude Code puts a file path and a preview in place of the text. It names the rule files and the requirements that show in the text; change a criterion in the rule, and change `reminder.md` only when the list of what it names changes. A test fails when it names a rule file that `harness/rules/` does not have.
 - **A failure does not disturb the prompt.** When `reminder.md` cannot be read, the script prints nothing, and it always exits 0.
 - **Guidance, not a check.** The reminder is text Claude reads, not a guarantee; nothing checks the answer after it is written.
 
@@ -140,7 +140,7 @@ The layout follows the Claude Code documentation as read on 2026-11-21:
 - [Memory: CLAUDE.md and rules](https://code.claude.com/docs/en/memory) - keep `CLAUDE.md` under 200 lines; rules without `paths` load in every session.
 - [Subagents](https://code.claude.com/docs/en/sub-agents) - a custom subagent for context isolation or a restricted, specialized role.
 - [Best practices](https://code.claude.com/docs/en/best-practices) and [Extending Claude Code](https://code.claude.com/docs/en/features-overview) - which mechanism to use for what; guardrails belong in hooks.
-- [Hooks](https://code.claude.com/docs/en/hooks) and [Plugins](https://code.claude.com/docs/en/plugins), read on 2026-11-24 - a plugin read in place from a local marketplace.
+- [Hooks](https://code.claude.com/docs/en/hooks) and [Plugins](https://code.claude.com/docs/en/plugins), read on 2026-11-24 - a plugin read in place from a local marketplace; the 10,000-character cap on the context a hook adds (Hooks, "JSON output", read on 2026-12-20).
 - [Skills](https://code.claude.com/docs/en/skills), read on 2026-11-25 - `${CLAUDE_SKILL_DIR}` in a skill's text is replaced by the skill's directory. The [Plugins reference](https://code.claude.com/docs/en/plugins/plugins-reference), read the same day, says a plugin cannot carry `CLAUDE.md` or rules, so a plugin is used here only for hooks.
 - [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) - add only what Claude does not already know.
 - [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) - say what to do, explain why, and avoid emphatic wording.

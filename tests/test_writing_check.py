@@ -94,10 +94,12 @@ class Reminder(unittest.TestCase):
             result = self.remind("{}", script=copy)
         self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "", ""))
 
-    def test_the_reminder_points_at_the_rules_and_stays_short(self) -> None:
+    def test_the_reminder_points_at_the_rules_and_fits_the_hook_output_cap(self) -> None:
         text = REMINDER.read_text(encoding="utf-8")
-        # It is read with every prompt, so its size is a cost of every turn.
-        self.assertLessEqual(len(text), 1200)
+        # The only size limit is Claude Code's own: the hooks reference caps
+        # `additionalContext` at 10,000 characters, and past the cap it puts
+        # a file path and a preview in place of the text.
+        self.assertLessEqual(len(text), 10_000)
         # The criteria stay in the installed rules: the reminder names them,
         # and each is one this repository installs.
         self.assertIn("field of the work from the conversation", text)

@@ -88,7 +88,7 @@ claude plugin install writing-check@local-harness --scope user
 |---|---|---|
 | `UserPromptSubmit` | command | `scripts/remind.py` が `reminder.md` をフックの出力の `additionalContext` として出力し、Claude Code がそれをそのターンのコンテキストに加える。モデルは呼ばない |
 
-- **再提示は短く、独自の基準を持ちません。** `reminder.md` はプロンプトのたびに読まれるので、テストで 1,200 文字以内に抑えています。内容は、ルールのファイル名と、文章に表れる要求の一覧です。基準を変えるときはルールを変え、`reminder.md` は挙げる項目の一覧が変わるときだけ変えます。`harness/rules/` にないルールのファイルを挙げると、テストが失敗します。
+- **再提示は短く、独自の基準を持ちません。** `reminder.md` はプロンプトのたびに読まれるので、各要求を短い語句で挙げます。このリポジトリ独自の文字数の上限はありません。テストが確認するのは、フックが加えるコンテキストに Claude Code が設けている上限の 10,000 文字だけです。この上限を超えると、Claude Code は本文の代わりにファイルのパスとプレビューを渡します。内容は、ルールのファイル名と、文章に表れる要求の一覧です。基準を変えるときはルールを変え、`reminder.md` は挙げる項目の一覧が変わるときだけ変えます。`harness/rules/` にないルールのファイルを挙げると、テストが失敗します。
 - **失敗してもプロンプトを妨げません。** `reminder.md` を読めないとき、スクリプトは何も出力しません。終了コードは常に 0 です。
 - **指針であって検査ではありません。** 再提示は Claude が読む文章であり、保証ではありません。書き終えた回答を検査する仕組みはありません。
 
@@ -140,7 +140,7 @@ bash tests/run.sh
 - [Memory: CLAUDE.md とルール](https://code.claude.com/docs/en/memory) - `CLAUDE.md` は 200 行未満にする。`paths` のないルールは毎セッション読み込まれる。
 - [Subagents](https://code.claude.com/docs/en/sub-agents) - 独自のサブエージェントは、コンテキストの分離か、ツールを制限した専門の役割のために作る。
 - [Best practices](https://code.claude.com/docs/en/best-practices) と [Extending Claude Code](https://code.claude.com/docs/en/features-overview) - どの仕組みを何に使うか。ガードレールはフックに置く。
-- [Hooks](https://code.claude.com/docs/en/hooks) と [Plugins](https://code.claude.com/docs/en/plugins)（2026-11-24 に読んだもの） - ローカルのマーケットプレイスからその場で読まれるプラグイン。
+- [Hooks](https://code.claude.com/docs/en/hooks) と [Plugins](https://code.claude.com/docs/en/plugins)（2026-11-24 に読んだもの） - ローカルのマーケットプレイスからその場で読まれるプラグイン。フックが加えるコンテキストの上限 10,000 文字（Hooks の「JSON output」、2026-12-20 に読んだもの）。
 - [Skills](https://code.claude.com/docs/en/skills)（2026-11-25 に読んだもの） - スキルの本文の `${CLAUDE_SKILL_DIR}` は、そのスキルのディレクトリに置き換えられる。同じ日に読んだ [Plugins reference](https://code.claude.com/docs/en/plugins/plugins-reference) によると、プラグインは `CLAUDE.md` もルールも持てない。そのため、ここではプラグインをフックにだけ使う。
 - [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) - Claude がまだ知らないことだけを足す。
 - [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) - すべきことを書き、理由を説明し、強調表現を避ける。
