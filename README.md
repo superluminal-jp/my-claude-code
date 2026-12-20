@@ -35,7 +35,7 @@ If you already have your own files in those four paths, back them up first; the 
 | Rules | Every session | Standing habits for communication, safety, and delegation, and which standards to follow |
 | Subagents | In their own context, on delegation | Work whose long output or independence should stay out of the main conversation |
 | Skills | When the task matches the skill's description, or when invoked as `/name` | A procedure, with its files, that no named standard covers |
-| Plugin | In every session once installed with `claude plugin install`; not copied by `install.sh` | A hook that reminds Claude of the writing rules with each prompt |
+| Plugin | In every session once installed with `claude plugin install`; not copied by `install.sh` | Hooks that remind Claude of the rules for delegation and writing with each prompt, and again after the conversation is compacted |
 
 ### The principle: name the standard
 
